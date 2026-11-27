@@ -245,6 +245,8 @@ export const MonthlyBreakdownPage: React.FC<MonthlyBreakdownPageProps> = ({ tran
   const [range, setRange] = useState<Range>('12');
   const [isolated, setIsolated] = useState<TransactionCategory | null>(null);
   const [hoverMonth, setHoverMonth] = useState<string | null>(null);
+  // 'total' = one bar per month (the old dashboard trend chart); 'stack' = split by category.
+  const [view, setView] = useState<'stack' | 'total'>('stack');
   const selectedDetailRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<HTMLDivElement | null>(null);
 
@@ -270,7 +272,8 @@ export const MonthlyBreakdownPage: React.FC<MonthlyBreakdownPageProps> = ({ tran
   );
 
   const avgTotal = averageCompletedMonths(rows);
-  const avgShown = isolated ? averageCompletedMonths(rows, isolated) : avgTotal;
+  const showIsolated = view === 'stack' ? isolated : null;
+  const avgShown = showIsolated ? averageCompletedMonths(rows, showIsolated) : avgTotal;
   const periodTotal = rows.reduce((sum, r) => sum + r.total, 0);
   const yearSummary = selectedYear ? buildYearSummary(allRows, irregular, selectedYear) : null;
   const yearChange = yearSummary?.previousTotal
@@ -288,7 +291,7 @@ export const MonthlyBreakdownPage: React.FC<MonthlyBreakdownPageProps> = ({ tran
     isInProgress: r.isInProgress,
     ...r.byCategory,
   }));
-  const stackedCats: TransactionCategory[] = isolated ? [isolated] : [...STANDARD_CATEGORIES];
+  const stackedCats: TransactionCategory[] = showIsolated ? [showIsolated] : [...STANDARD_CATEGORIES];
   const topCat = stackedCats[stackedCats.length - 1];
 
   // The strip shows the hovered month, else the selected one, else the latest month.
@@ -356,7 +359,8 @@ export const MonthlyBreakdownPage: React.FC<MonthlyBreakdownPageProps> = ({ tran
   }, [selectedMonth]);
 
   const toggleIsolate = (cat: TransactionCategory, scroll = false) => {
-    setIsolated(prev => (prev === cat ? null : cat));
+    setView('stack');
+    setIsolated(prev => (view === 'stack' && prev === cat ? null : cat));
     if (scroll) chartRef.current?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
   };
 
@@ -429,14 +433,30 @@ export const MonthlyBreakdownPage: React.FC<MonthlyBreakdownPageProps> = ({ tran
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
           <div className="min-w-0">
             <h3 className="text-base font-extrabold text-ink tracking-tight">
-              {isolated ? `每月${isolated}支出` : '每月支出組成'}
+              {view === 'total' ? '每月支出總額' : showIsolated ? `每月${showIsolated}支出` : '每月支出組成'}
             </h3>
             <p className="text-xs text-ink-muted mt-0.5">
-              {isolated ? '只看單一類別，從同一基準比較各月' : '每月總額與各類別組成；點選類別可單獨比較'}
+              {view === 'total'
+                ? '只看每月總額，和月平均比較'
+                : showIsolated ? '只看單一類別，從同一基準比較各月' : '每月總額與各類別組成；點選類別可單獨比較'}
             </p>
           </div>
           <div className="flex items-center gap-2 self-start">
-            {isolated && (
+            <div className="inline-flex p-0.5 rounded-xl bg-slate-100" role="group" aria-label="圖表檢視">
+              {([['stack', '組成'], ['total', '總額']] as const).map(([key, label]) => (
+                <button
+                  key={key}
+                  onClick={() => setView(key)}
+                  aria-pressed={view === key}
+                  className={`min-h-8 px-3 rounded-lg text-xs font-bold transition-colors ${
+                    view === key ? 'bg-white text-ink shadow-sm' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {showIsolated && (
               <button
                 onClick={() => setIsolated(null)}
                 className="inline-flex items-center gap-1 min-h-9 px-3 rounded-xl border border-line text-xs font-bold text-ink-muted hover:text-ink"
@@ -449,7 +469,7 @@ export const MonthlyBreakdownPage: React.FC<MonthlyBreakdownPageProps> = ({ tran
         </div>
 
         {/* Interactive legend: identity is carried by label + swatch, and doubles as the isolate control */}
-        <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="類別篩選">
+        {view === 'stack' && <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="類別篩選">
           {STANDARD_CATEGORIES.map(cat => {
             const on = !isolated || isolated === cat;
             return (
@@ -466,14 +486,14 @@ export const MonthlyBreakdownPage: React.FC<MonthlyBreakdownPageProps> = ({ tran
               </button>
             );
           })}
-        </div>
+        </div>}
 
         {avgShown > 0 && (
           <p className="flex items-center gap-1.5 text-[11px] text-ink-muted font-medium mb-1">
             <svg width="18" height="6" aria-hidden="true" className="shrink-0">
               <line x1="1" y1="3" x2="17" y2="3" stroke={palette.goldDeep} strokeWidth="1.5" strokeDasharray="5 3" />
             </svg>
-            {isolated ? `${isolated}月平均` : '月平均'}
+            {showIsolated ? `${showIsolated}月平均` : '月平均'}
             <span className="font-extrabold text-ink tabular-nums">{fmt(avgShown)}</span>
             <span className="text-ink-subtle">（不含進行中月份）</span>
           </p>
@@ -487,7 +507,22 @@ export const MonthlyBreakdownPage: React.FC<MonthlyBreakdownPageProps> = ({ tran
                 <YAxis {...yAxisProps} />
                 <Tooltip content={() => null} cursor={{ fill: palette.hover }} />
                 {avgShown > 0 && <ReferenceLine y={avgShown} stroke={palette.goldDeep} strokeDasharray="5 4" strokeWidth={1.5} />}
-                {stackedCats.map(cat => (
+                {view === 'total' && (
+                  <Bar dataKey="total" fill={palette.primary} radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                    {chartData.map(d => {
+                      const dimmed = selectedMonth !== null && selectedMonth !== d.month;
+                      return <Cell key={d.month} fillOpacity={d.isInProgress ? 0.45 : dimmed ? 0.35 : 1} />;
+                    })}
+                    <LabelList
+                      dataKey="total"
+                      position="top"
+                      offset={6}
+                      formatter={(v: number) => (v > 0 ? fmtCompact(v) : '')}
+                      style={{ fontSize: 10, fontWeight: 700, fill: palette.ink }}
+                    />
+                  </Bar>
+                )}
+                {view === 'stack' && stackedCats.map(cat => (
                   <Bar
                     key={cat}
                     dataKey={cat}
@@ -504,7 +539,7 @@ export const MonthlyBreakdownPage: React.FC<MonthlyBreakdownPageProps> = ({ tran
                     })}
                     {cat === topCat && (
                       <LabelList
-                        dataKey={isolated ?? 'total'}
+                        dataKey={showIsolated ?? 'total'}
                         position="top"
                         offset={6}
                         formatter={(v: number) => (v > 0 ? fmtCompact(v) : '')}
@@ -518,7 +553,7 @@ export const MonthlyBreakdownPage: React.FC<MonthlyBreakdownPageProps> = ({ tran
         </div>
 
         {stripRow && (
-          <MonthDetailStrip row={stripRow} avg={avgShown} isolated={isolated} isPinned={stripRow.month === selectedMonth} />
+          <MonthDetailStrip row={stripRow} avg={avgShown} isolated={showIsolated} isPinned={stripRow.month === selectedMonth} />
         )}
       </section>
 

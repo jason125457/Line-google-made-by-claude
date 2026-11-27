@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildMonthInsights, monthProgress } from '../insights';
+import { buildMonthInsights, monthProgress, pickTopInsights, Insight } from '../insights';
 import { resolveCategoryBudgets } from '../financeCalculations';
 import { Transaction, TransactionCategory } from '../../types/finance';
 
@@ -61,5 +61,16 @@ describe('buildMonthInsights', () => {
     const list = buildMonthInsights([tx('2026-11-03', 300), tx('2026-11-07', 100)], '2026-11', budgets, today);
     expect(byId(list, 'no-spend')?.text).toBe('這個月有 8 天完全沒花錢');
     expect(byId(list, 'weekend')?.text).toContain('週末支出佔 25%');
+  });
+});
+
+describe('pickTopInsights', () => {
+  const ins = (id: Insight['id'], tone: Insight['tone']): Insight => ({ id, tone, text: id });
+  it('puts warnings first and keeps the rest in order', () => {
+    const picked = pickTopInsights([ins('pace', 'good'), ins('change', 'warn'), ins('no-spend', 'good'), ins('weekend', 'info')]);
+    expect(picked.map(i => i.id)).toEqual(['change', 'pace']);
+  });
+  it('returns fewer when there are fewer', () => {
+    expect(pickTopInsights([ins('weekend', 'info')])).toHaveLength(1);
   });
 });

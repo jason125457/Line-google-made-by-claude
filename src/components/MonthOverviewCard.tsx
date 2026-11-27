@@ -1,7 +1,13 @@
 import React, { useMemo } from 'react';
 import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react';
 import { Transaction, MonthlySummary, CategoryBudgets } from '../types/finance';
-import { totalMonthlyBudget } from '../utils/financeCalculations';
+import {
+  totalMonthlyBudget,
+  getPreviousMonth,
+  sumMonthUpToDay,
+  projectMonthEnd,
+  MIN_DAYS_FOR_PROJECTION,
+} from '../utils/financeCalculations';
 import { monthProgress } from '../utils/insights';
 import { compareTransactionDates } from '../utils/dateUtils';
 import { categoryColor } from '../theme/tokens';
@@ -45,10 +51,20 @@ export const MonthOverviewCard: React.FC<MonthOverviewCardProps> = ({
   const usedPct = totalBudget > 0 ? Math.round((spent / totalBudget) * 100) : 0;
 
   // Daily allowance and pace only make sense for the month in progress.
-  const { isCurrent, daysLeft, fraction } = monthProgress(selectedMonth);
+  const { isCurrent, daysLeft, fraction, elapsedDays, daysInMonth } = monthProgress(selectedMonth);
   const dailyAllowance = daysLeft > 0 && !isOver ? Math.floor(remaining / daysLeft) : 0;
   const todayPct = Math.round(fraction * 100);
   const paceDiff = Math.round(spent - totalBudget * fraction); // > 0 = spending faster than the budget
+
+  // Month-end estimate (in-progress month, once there is enough data) and last month's same period.
+  const projected = isCurrent && elapsedDays >= MIN_DAYS_FOR_PROJECTION
+    ? projectMonthEnd(spent, elapsedDays, daysInMonth).projected
+    : null;
+  const prevSpent = useMemo(
+    () => sumMonthUpToDay(transactions, getPreviousMonth(selectedMonth), isCurrent ? elapsedDays : 31),
+    [transactions, selectedMonth, isCurrent, elapsedDays]
+  );
+  const prevDiff = Math.round(spent - prevSpent);
 
   const recent = useMemo(
     () => [...monthTxns].sort((a, b) => compareTransactionDates(a.date, b.date, false)).slice(0, RECENT_COUNT),
@@ -149,6 +165,54 @@ export const MonthOverviewCard: React.FC<MonthOverviewCardProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Month-end estimate and last month's same period (replaces the old KPI cards) */}
+      <dl className="grid grid-cols-2 gap-3 border-t border-line pt-3">
+        {isCurrent && (
+          <div className="min-w-0">
+            <dt className="text-[11px] font-bold text-ink-muted">月底推估</dt>
+            <dd className="mt-0.5 min-w-0">
+              {projected !== null ? (
+                <>
+                  <span className="text-base font-extrabold text-ink tracking-tight tabular-nums">NT$ {fmt(projected)}</span>
+                  {totalBudget > 0 && (
+                    <span className={`block text-[11px] font-semibold ${projected > totalBudget ? 'text-rose-600' : 'text-ink-subtle'}`}>
+                      {projected > totalBudget ? '會超出預算 ' : '預算內，約剩 '}
+                      <span className="tabular-nums">NT$ {fmt(Math.abs(totalBudget - projected))}</span>
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="text-xs font-semibold text-ink-subtle">記滿 {MIN_DAYS_FOR_PROJECTION} 天後顯示</span>
+              )}
+            </dd>
+          </div>
+        )}
+        <div className="min-w-0">
+          <dt className="text-[11px] font-bold text-ink-muted">{isCurrent ? '較上月同期' : '較上個月'}</dt>
+          <dd className="mt-0.5 min-w-0">
+            {prevSpent > 0 ? (
+              <>
+                <span
+                  className={`inline-flex items-center gap-1 text-base font-extrabold tracking-tight ${
+                    prevDiff > 0 ? 'text-amber-700' : 'text-teal-700'
+                  }`}
+                >
+                  {prevDiff > 0
+                    ? <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
+                    : <TrendingDown className="w-3.5 h-3.5" aria-hidden="true" />}
+                  {prevDiff > 0 ? '多花' : '少花'} <span className="tabular-nums">NT$ {fmt(Math.abs(prevDiff))}</span>
+                </span>
+                <span className="block text-[11px] font-semibold text-ink-subtle">
+                  {isCurrent ? '上月同期' : '上個月'} <span className="tabular-nums">NT$ {fmt(prevSpent)}</span>
+                </span>
+              </>
+            ) : (
+              <span className="text-xs font-semibold text-ink-subtle">上個月沒有紀錄</span>
+            )}
+          </dd>
+        </div>
+      </dl>
 
       {/* Recent records (phones only) */}
       <div className="border-t border-line pt-3 sm:hidden">

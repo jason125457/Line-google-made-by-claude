@@ -133,3 +133,14 @@ export function buildMonthInsights(
 
   return insights;
 }
+
+const TONE_RANK: Record<Insight['tone'], number> = { warn: 0, good: 1, info: 2 };
+
+/** The few insights worth showing: warnings first, otherwise the original order. */
+export function pickTopInsights(insights: Insight[], count = 2): Insight[] {
+  return insights
+    .map((insight, index) => ({ insight, index }))
+    .sort((a, b) => TONE_RANK[a.insight.tone] - TONE_RANK[b.insight.tone] || a.index - b.index)
+    .slice(0, count)
+    .map(x => x.insight);
+}

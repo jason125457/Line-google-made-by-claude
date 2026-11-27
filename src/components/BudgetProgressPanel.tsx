@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { AlertTriangle, CheckCircle2, Lightbulb, Sparkles } from 'lucide-react';
 import { Transaction, MonthlySummary, TransactionCategory, CategoryBudgets } from '../types/finance';
 import { calculateSixMonthAverage, resolveCategoryBudgets } from '../utils/financeCalculations';
-import { buildMonthInsights, monthProgress, Insight } from '../utils/insights';
+import { buildMonthInsights, monthProgress, pickTopInsights, Insight } from '../utils/insights';
 import { STANDARD_CATEGORIES } from '../constants/categories';
 import { categoryIcon } from '../constants/categoryIcons';
 import { categoryColor, categoryTextColor, categoryTint } from '../theme/tokens';
@@ -67,7 +67,7 @@ export const BudgetProgressPanel: React.FC<BudgetProgressPanelProps> = ({
     : customCount > 0 ? '部分自訂' : '參考值 · 尚未設定預算';
 
   const insights = useMemo(
-    () => buildMonthInsights(transactions, targetMonth, categoryBudgets),
+    () => pickTopInsights(buildMonthInsights(transactions, targetMonth, categoryBudgets)),
     [transactions, targetMonth, categoryBudgets]
   );
 

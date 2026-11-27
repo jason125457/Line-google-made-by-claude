@@ -20,6 +20,10 @@ export const DashboardSkeleton: React.FC = () => (
           <Bar className="h-3 w-28" />
         </div>
       </div>
+      <div className="grid grid-cols-2 gap-3 border-t border-line pt-3">
+        <div className="space-y-1.5"><Bar className="h-3 w-16" /><Bar className="h-4 w-24" /></div>
+        <div className="space-y-1.5"><Bar className="h-3 w-16" /><Bar className="h-4 w-24" /></div>
+      </div>
       {[0, 1, 2].map(i => (
         <div key={i} className="sm:hidden flex justify-between items-center pt-1">
           <div className="space-y-1.5"><Bar className="h-3.5 w-24" /><Bar className="h-2.5 w-16" /></div>
@@ -28,25 +32,12 @@ export const DashboardSkeleton: React.FC = () => (
       ))}
     </div>
 
-    {/* Metric cards */}
-    <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-      {[0, 1, 2, 3].map(i => (
-        <div key={i} className="fintech-card p-3.5 sm:p-5 space-y-3">
-          <Bar className="h-3 w-20" />
-          <Bar className="h-7 w-28" />
-          <Bar className="h-3 w-16" />
-        </div>
-      ))}
-    </div>
-
-    {/* Chart */}
+    {/* Category progress */}
     <div className="fintech-card p-4 sm:p-6 space-y-4">
       <Bar className="h-4 w-32" />
-      <div className="flex items-end gap-3 h-40">
-        {[55, 80, 45, 90, 70, 35].map((h, i) => (
-          <div key={i} className="flex-1 rounded-t-lg bg-slate-200/70" style={{ height: `${h}%` }} />
-        ))}
-      </div>
+      {[0, 1, 2, 3, 4].map(i => (
+        <div key={i} className="space-y-1.5"><Bar className="h-3 w-24" /><Bar className="h-2 w-full rounded-full" /></div>
+      ))}
     </div>
     <span className="sr-only">正在讀取記帳資料…</span>
   </div>

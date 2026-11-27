@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, Suspense, lazy } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { TopGreetingBar } from './components/TopGreetingBar';
-import { MetricCards } from './components/MetricCards';
 import { MonthOverviewCard } from './components/MonthOverviewCard';
 import { DashboardSkeleton } from './components/DashboardSkeleton';
 import { CalendarPage } from './components/CalendarPage';
@@ -33,12 +32,12 @@ const AUTO_SYNC_AFTER_MS = 5 * 60 * 1000;
 type SyncResult = { ok: true; time: string } | { ok: false; message: string };
 
 // Everything that draws with Recharts (~590 KB) loads after the first paint; the overview card,
-// KPI cards, budget panel and transaction list render without it.
+// budget panel and transaction list render without it.
 const MonthlyBreakdownPage = lazy(() =>
   import('./components/MonthlyBreakdownPage').then(m => ({ default: m.MonthlyBreakdownPage }))
 );
-const ExpenseCharts = lazy(() =>
-  import('./components/ExpenseCharts').then(m => ({ default: m.ExpenseCharts }))
+const CategoryDonut = lazy(() =>
+  import('./components/CategoryDonut').then(m => ({ default: m.CategoryDonut }))
 );
 const MonthCumulativeChart = lazy(() =>
   import('./components/MonthCumulativeChart').then(m => ({ default: m.MonthCumulativeChart }))
@@ -103,13 +102,6 @@ export const App: React.FC = () => {
     setFilters(prev => ({
       ...prev,
       selectedCategory: prev.selectedCategory === category ? 'all' : category
-    }));
-  };
-
-  const handleMonthDrillDown = (month: string) => {
-    setFilters(prev => ({
-      ...prev,
-      selectedMonth: prev.selectedMonth === month ? '' : month
     }));
   };
 
@@ -478,7 +470,7 @@ export const App: React.FC = () => {
                 </div>
               )}
 
-              {/* 首屏：本月還可以花 / 每天可花 / 預算節奏（手機另含最近記帳） */}
+              {/* 首屏：本月還可以花 / 每天可花 / 預算進度 / 月底推估 / 較上月同期（手機另含最近記帳） */}
               <MonthOverviewCard
                 transactions={transactions}
                 monthlySummaries={dynamicMonthlySummaries}
@@ -490,39 +482,40 @@ export const App: React.FC = () => {
                 })}
               />
 
-              {/* Row 1: 4 大核心 KPI 指標卡 (3 淺 + 1 深反差卡) */}
-              <MetricCards
-                monthlySummaries={dynamicMonthlySummaries}
-                transactions={transactions}
-                selectedMonth={focusMonth}
-              />
-
-              {/* Row 2: 中層雙圖表佈局 (月度收支走勢 7 欄 : 分類甜甜圈 + 垂直佔比 5 欄) */}
-              <Suspense fallback={<ChartPlaceholder className="h-[26rem]" />}>
-                <ExpenseCharts
-                  monthlySummaries={dynamicMonthlySummaries}
-                  transactions={transactions}
-                  selectedMonth={filters.selectedMonth}
-                  selectedCategory={filters.selectedCategory}
-                  onCategoryClick={handleCategoryDrillDown}
-                  onMonthClick={handleMonthDrillDown}
-                />
-              </Suspense>
-
-              {/* 本月每日累計支出走勢（對照上月同期與預算進度） */}
-              <Suspense fallback={<ChartPlaceholder className="h-[24rem]" />}>
-                <MonthCumulativeChart
-                  transactions={transactions}
-                  monthlySummaries={dynamicMonthlySummaries}
-                  selectedMonth={focusMonth}
-                  budgets={budgets}
-                />
-              </Suspense>
-
-              {/* Row 3: 下層雙分欄佈局 (近期交易 7 欄 : 預算進度與生活洞察 5 欄) */}
+              {/* 手機依序：類別進度 → 累計走勢 → 分類圓餅 → 明細；桌機兩欄：走勢＋圓餅、明細＋類別進度 */}
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 min-w-0">
-                {/* 左側 7 欄：近期交易明細清單 (支援時間/金額排序、大額過濾、關鍵字搜尋) */}
-                <div id="transactions" className="xl:col-span-7 min-w-0 scroll-mt-4">
+                <div className="xl:col-span-5 xl:order-4 min-w-0">
+                  <BudgetProgressPanel
+                    transactions={transactions}
+                    monthlySummaries={dynamicMonthlySummaries}
+                    selectedMonth={focusMonth}
+                    budgets={budgets}
+                  />
+                </div>
+
+                <div className="xl:col-span-7 xl:order-1 min-w-0">
+                  <Suspense fallback={<ChartPlaceholder className="h-[24rem]" />}>
+                    <MonthCumulativeChart
+                      transactions={transactions}
+                      monthlySummaries={dynamicMonthlySummaries}
+                      selectedMonth={focusMonth}
+                      budgets={budgets}
+                    />
+                  </Suspense>
+                </div>
+
+                <div className="xl:col-span-5 xl:order-2 min-w-0">
+                  <Suspense fallback={<ChartPlaceholder className="h-[24rem]" />}>
+                    <CategoryDonut
+                      transactions={transactions}
+                      selectedMonth={filters.selectedMonth}
+                      selectedCategory={filters.selectedCategory}
+                      onCategoryClick={handleCategoryDrillDown}
+                    />
+                  </Suspense>
+                </div>
+
+                <div id="transactions" className="xl:col-span-7 xl:order-3 min-w-0 scroll-mt-4">
                   <TransactionList
                     transactions={filteredTransactions}
                     selectedMonth={filters.selectedMonth}
@@ -535,16 +528,6 @@ export const App: React.FC = () => {
                     onSortChange={(sort) => setFilters(prev => ({ ...prev, sortBy: sort as SortOption }))}
                     onlyBigExpenses={filters.onlyBigExpenses}
                     onToggleBigExpenses={() => setFilters(prev => ({ ...prev, onlyBigExpenses: !prev.onlyBigExpenses }))}
-                  />
-                </div>
-
-                {/* 右側 5 欄：類別預算進度條 + 深色生活洞察金句卡 */}
-                <div className="xl:col-span-5 min-w-0">
-                  <BudgetProgressPanel
-                    transactions={transactions}
-                    monthlySummaries={dynamicMonthlySummaries}
-                    selectedMonth={focusMonth}
-                    budgets={budgets}
                   />
                 </div>
               </div>
