@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, Search, ArrowUpDown, Flame, CalendarDays, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { Transaction } from '../types/finance';
 import { STANDARD_CATEGORIES } from '../constants/categories';
 import { categoryIcon } from '../constants/categoryIcons';
 import { formatShortDateTime } from '../utils/dateUtils';
-import { categoryTextColor, categoryTint } from '../theme/tokens';
+import { categoryColor, categoryTextColor, categoryTint } from '../theme/tokens';
 
 interface TransactionListProps {
   transactions: Transaction[];
@@ -20,6 +20,21 @@ interface TransactionListProps {
   onToggleBigExpenses?: () => void;
 }
 
+const WEEKDAY = ['日', '一', '二', '三', '四', '五', '六'];
+const fmt = (n: number) => Math.round(n).toLocaleString();
+const BIG = 1000;
+
+const control =
+  'min-h-11 px-3 bg-surface border border-line-strong rounded-full text-sm text-ink outline-none focus:border-primary transition-colors';
+
+/** The day a record belongs to, e.g. 12/04（五）. */
+function dayLabel(t: Transaction, withYear: boolean) {
+  const d = new Date(`${t.date.slice(0, 10)}T00:00:00`);
+  const md = `${d.getMonth() + 1}/${d.getDate()}`;
+  return isNaN(d.getTime()) ? t.date.slice(0, 10) : `${withYear ? `${d.getFullYear()}/` : ''}${md}（${WEEKDAY[d.getDay()]}）`;
+}
+const timeOf = (t: Transaction) => formatShortDateTime(t.date).split(' ')[1] ?? '';
+
 export const TransactionList: React.FC<TransactionListProps> = ({
   transactions,
   selectedMonth = '',
@@ -34,279 +49,174 @@ export const TransactionList: React.FC<TransactionListProps> = ({
   onToggleBigExpenses,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(() => window.matchMedia('(max-width: 639px)').matches ? 6 : 10);
+  const [pageSize, setPageSize] = useState(() => window.matchMedia('(max-width: 639px)').matches ? 8 : 12);
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 639px)');
-    const updatePageSize = () => setPageSize(media.matches ? 6 : 10);
+    const updatePageSize = () => setPageSize(media.matches ? 8 : 12);
     updatePageSize();
     media.addEventListener('change', updatePageSize);
     return () => media.removeEventListener('change', updatePageSize);
   }, []);
 
-  // Whenever filters change (e.g. chart month clicked), reset to first page
   useEffect(() => {
     setCurrentPage(1);
   }, [selectedMonth, selectedCategory, onlyBigExpenses, searchQuery, sortBy]);
 
-  // A keyword search covers every month (see App), so the month pill gives way to a notice.
+  // A keyword search covers every month (see App).
   const isSearching = searchQuery.trim() !== '';
-  // Rows show their year only when the list actually spans more than one month.
   const showYear = useMemo(() => new Set(transactions.map(t => t.month)).size > 1, [transactions]);
+  const total = useMemo(() => transactions.reduce((s, t) => s + t.amount, 0), [transactions]);
 
   const totalPages = Math.ceil(transactions.length / pageSize) || 1;
-  const currentSafePage = Math.min(currentPage, totalPages);
-  const startIndex = (currentSafePage - 1) * pageSize;
-  const currentRecords = transactions.slice(startIndex, startIndex + pageSize);
+  const page = Math.min(currentPage, totalPages);
+  const records = transactions.slice((page - 1) * pageSize, page * pageSize);
 
-  return (
-    <div className="fintech-card p-4 sm:p-6 flex flex-col justify-between min-w-0 overflow-hidden">
-      {/* 1. Header & Controls Bar */}
-      <div className="flex flex-col gap-3 pb-4 border-b border-slate-100 min-w-0">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <h3 className="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2 shrink-0">
-              <span>近期交易明細</span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tabular-nums">
-                {transactions.length} 筆
-              </span>
-            </h3>
+  const scope = isSearching
+    ? '搜尋全部月份'
+    : selectedMonth ? `${parseInt(selectedMonth.slice(5), 10)} 月` : '全部月份';
+  const hasFilter = selectedCategory !== 'all' || onlyBigExpenses || isSearching;
+  const clearAll = () => {
+    onCategoryChange?.('all');
+    onSearchChange?.('');
+    if (onlyBigExpenses) onToggleBigExpenses?.();
+  };
 
-            {/* Active Month Filter Pill with Reset Button */}
-            {isSearching ? (
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold animate-fade-in shrink-0">
-                <Search className="w-3 h-3" aria-hidden="true" />
-                <span>搜尋全部月份</span>
-                {onSearchChange && (
-                  <button
-                    onClick={() => onSearchChange('')}
-                    className="-mr-1 p-0.5 rounded-full hover:bg-amber-100"
-                    aria-label="清除搜尋"
-                  >
-                    <X className="w-3 h-3" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            ) : selectedMonth && (
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-xs font-bold animate-fade-in shrink-0">
-                <CalendarDays className="w-3 h-3" aria-hidden="true" />
-                <span>{selectedMonth}</span>
-                {onClearMonth && (
-                  <button
-                    onClick={onClearMonth}
-                    className="-mr-1 p-0.5 rounded-full hover:bg-teal-100"
-                    aria-label="清除月份篩選，顯示全部月份"
-                  >
-                    <X className="w-3 h-3" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Active Category Filter Pill */}
-            {selectedCategory && selectedCategory !== 'all' && (
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold animate-fade-in shrink-0">
-                <span>類別：{selectedCategory}</span>
-                {onCategoryChange && (
-                  <button
-                    onClick={() => onCategoryChange('all')}
-                    className="-mr-1 p-0.5 rounded-full hover:bg-indigo-100"
-                    aria-label="清除類別篩選"
-                  >
-                    <X className="w-3 h-3" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Big Expense Filter Button */}
-          {onToggleBigExpenses && (
-            <button
-              onClick={onToggleBigExpenses}
-              className={`min-h-11 sm:min-h-0 px-2.5 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1 shrink-0 ${
-                onlyBigExpenses
-                  ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/20'
-                  : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/80'
-              }`}
-              title="僅顯示單筆 ≥ NT$ 1,000 的大額開銷"
-            >
-              <Flame className={`w-3.5 h-3.5 ${onlyBigExpenses ? 'text-white' : 'text-amber-500'}`} />
-              <span>大額 (≥$1k)</span>
-            </button>
-          )}
-        </div>
-
-        {/* Filter Controls Row (Search + Category + Sorting) */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full min-w-0">
-          {/* Keyword Search */}
-          {onSearchChange && (
-            <div className="relative w-full sm:flex-1 min-w-0">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  onSearchChange(e.target.value);
-                  setCurrentPage(1);
-                }}
-                placeholder="搜尋項目或金額（跨所有月份）"
-                aria-label="搜尋交易項目、類別或金額"
-                className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 placeholder-slate-400 outline-none focus:bg-white focus:border-slate-300 transition-all"
-              />
-            </div>
-          )}
-
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            {/* Category Dropdown */}
-            {onCategoryChange && (
-              <select
-                value={selectedCategory}
-                onChange={(e) => {
-                  onCategoryChange(e.target.value);
-                  setCurrentPage(1);
-                }}
-                aria-label="篩選交易類別"
-                className="flex-1 sm:flex-none px-2.5 py-1.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-bold text-slate-700 outline-none cursor-pointer hover:bg-slate-100 transition-colors truncate"
-              >
-                <option value="all">全部類別</option>
-                {STANDARD_CATEGORIES.map(category => (
-                  <option key={category} value={category}>{category}</option>
-                ))}
-              </select>
-            )}
-
-            {/* Sort Dropdown (時間前後 / 金額大小) */}
-            {onSortChange && (
-              <div className="relative flex-1 sm:flex-none min-w-0">
-                <select
-                  value={sortBy}
-                  onChange={(e) => {
-                    onSortChange(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  aria-label="交易排序方式"
-                  className="w-full pl-7 pr-3 py-1.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-bold text-slate-700 outline-none cursor-pointer hover:bg-slate-100 transition-colors truncate"
-                >
-                  <option value="date-desc">時間：新至舊</option>
-                  <option value="date-asc">時間：舊至新</option>
-                  <option value="amount-desc">金額：高至低</option>
-                  <option value="amount-asc">金額：低至高</option>
-                </select>
-                <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Transactions List */}
-      <div className="divide-y divide-slate-100 my-2">
-        {currentRecords.length > 0 ? (
-          currentRecords.map((t) => {
-            const tint = { color: categoryTextColor(t.category), backgroundColor: categoryTint(t.category) };
-            const Icon = categoryIcon(t.category);
-            const isBig = t.amount >= 1000;
-
-            return (
-              <div
-                key={t.id}
-                className="py-3.5 px-2 hover:bg-slate-50/70 rounded-2xl flex items-center justify-between gap-3 transition-colors group"
-              >
-                {/* Left: Icon + Item details */}
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style={tint}>
-                    <Icon className="w-5 h-5" aria-hidden="true" />
-                  </div>
-
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-slate-800 truncate">
-                        {t.item}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-slate-400 font-medium mt-0.5 flex items-center gap-1.5">
-                      <time dateTime={t.date}>
-                        {showYear && `${t.month.slice(0, 4)}/`}{formatShortDateTime(t.date)}
-                      </time>
-                      <span className="sm:hidden" style={{ color: tint.color }}>· {t.category}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right: Category tag + Amount */}
-                <div className="flex items-center gap-3 shrink-0">
-                  {/* Category capsule */}
-                  <span
-                    className="text-[11px] font-semibold px-2.5 py-1 rounded-full hidden sm:inline-block"
-                    style={tint}
-                  >
-                    {t.category}
-                  </span>
-
-                  {/* Amount */}
-                  <div className="text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      {isBig && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
-                          大額
-                        </span>
-                      )}
-                      <span className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight tabular-nums">
-                        -NT$ {Math.round(t.amount).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })
-        ) : (
-          <div className="py-12 text-center text-xs text-slate-400 font-medium space-y-2">
-            <p>查無相符的記帳明細</p>
-            {(selectedCategory !== 'all' || onlyBigExpenses || searchQuery) && (
-              <button
-                onClick={() => {
-                  onClearMonth?.();
-                  onCategoryChange?.('all');
-                  onSearchChange?.('');
-                  if (onlyBigExpenses) onToggleBigExpenses?.();
-                }}
-                className="text-teal-600 hover:text-teal-700 font-bold underline cursor-pointer"
-              >
-                清除所有篩選條件
-              </button>
-            )}
-          </div>
+  /* ---------- header + controls (shared) ---------- */
+  const header = (
+    <>
+      <div className="flex items-baseline justify-between gap-3 flex-wrap">
+        <h3 className="font-bold text-lg text-ink">
+          明細
+          <span className="ml-2 text-sm font-normal text-ink-muted">
+            {scope}・{transactions.length} 筆・共 <span className="tabular-nums tracking-tight">NT$ {fmt(total)}</span>
+          </span>
+        </h3>
+        {hasFilter && (
+          <button onClick={clearAll} className="min-h-11 -my-3 text-sm font-bold text-primary hover:underline">清除篩選</button>
         )}
       </div>
 
-      {/* 3. Footer Pagination */}
-      {totalPages > 1 && (
-        <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span className="text-[11px] font-medium">
-            第 {currentSafePage} / {totalPages} 頁
-          </span>
-          <div className="flex items-center gap-1.5">
+      <div className="mt-3 flex flex-col sm:flex-row gap-2">
+        {onSearchChange && (
+          <label className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={e => onSearchChange(e.target.value)}
+              placeholder="搜尋項目或金額（全部月份）"
+              aria-label="搜尋交易項目、類別或金額"
+              className={`${control} w-full pl-10 text-base sm:text-sm placeholder:text-ink-muted`}
+            />
+            {isSearching && (
+              <button onClick={() => onSearchChange('')} className="absolute right-1 top-1/2 -translate-y-1/2 min-w-11 min-h-11 flex items-center justify-center text-ink-muted" aria-label="清除搜尋">
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+          </label>
+        )}
+        <div className="flex gap-2">
+          {onSortChange && (
+            <select value={sortBy} onChange={e => onSortChange(e.target.value)} aria-label="交易排序方式" className={`${control} flex-1 sm:flex-none font-bold`}>
+              <option value="date-desc">新到舊</option>
+              <option value="date-asc">舊到新</option>
+              <option value="amount-desc">金額大到小</option>
+              <option value="amount-asc">金額小到大</option>
+            </select>
+          )}
+          {onToggleBigExpenses && (
             <button
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentSafePage === 1}
-              className="min-w-11 min-h-11 sm:min-w-0 sm:min-h-0 p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors flex items-center justify-center"
-              aria-label="上一頁"
+              onClick={onToggleBigExpenses}
+              aria-pressed={onlyBigExpenses}
+              className={`${control} shrink-0 font-bold ${onlyBigExpenses ? '!bg-ink !text-surface !border-ink' : ''}`}
+              title="只看單筆 NT$ 1,000 以上"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              大額
             </button>
-            <button
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentSafePage === totalPages}
-              className="min-w-11 min-h-11 sm:min-w-0 sm:min-h-0 p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors flex items-center justify-center"
-              aria-label="下一頁"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
+          )}
+        </div>
+      </div>
+
+      {onCategoryChange && (
+        <div className="mt-3 -mx-1 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="篩選交易類別">
+          {['all', ...STANDARD_CATEGORIES].map(c => {
+            const on = selectedCategory === c;
+            return (
+              <button
+                key={c}
+                onClick={() => onCategoryChange(c)}
+                aria-pressed={on}
+                className={`min-h-11 px-4 rounded-full border text-sm font-bold shrink-0 transition-colors ${on ? 'border-ink bg-ink text-surface' : 'border-line-strong text-ink-muted hover:text-ink'}`}
+              >
+                {c !== 'all' && <span className="inline-block w-2 h-2 rounded-full mr-1.5 align-middle" style={{ backgroundColor: categoryColor(c) }} aria-hidden="true" />}
+                {c === 'all' ? '全部' : c}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+
+  /* ---------- rows ---------- */
+  const amount = (t: Transaction, cls = 'text-base') => (
+    <span className={`tabular-nums tracking-tight whitespace-nowrap font-semibold text-ink ${cls}`}>
+      {t.amount >= BIG && <span className="mr-1.5 align-middle text-xs font-bold text-warn">大額</span>}
+      NT$ {fmt(t.amount)}
+    </span>
+  );
+
+  // Each record: category icon in a tinted circle, item, date and category, amount.
+  const rows = (
+    <ul className="mt-2">
+      {records.map(t => {
+        const Icon = categoryIcon(t.category);
+        return (
+          <li key={t.id} className="flex items-center gap-3 py-3 border-b border-line">
+            <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ color: categoryTextColor(t.category), backgroundColor: categoryTint(t.category) }}>
+              <Icon className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-base text-ink truncate">{t.item}</span>
+              <span className="block text-xs text-ink-muted">{dayLabel(t, showYear)}{timeOf(t) && ` ${timeOf(t)}`}・{t.category}</span>
+            </span>
+            {amount(t)}
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  return (
+    <section className="paper-page p-5 pl-9 sm:p-8 sm:pl-12 min-w-0" aria-label="明細">
+      {header}
+
+      {records.length > 0 ? (
+        rows
+      ) : (
+        <div className="py-12 text-center text-sm text-ink-muted space-y-2">
+          <p>{isSearching ? `找不到「${searchQuery}」` : '這段期間沒有紀錄'}</p>
+          {hasFilter && <button onClick={clearAll} className="min-h-11 font-bold text-primary hover:underline">清除篩選</button>}
+          {!hasFilter && selectedMonth && onClearMonth && (
+            <button onClick={onClearMonth} className="min-h-11 font-bold text-primary hover:underline">看全部月份</button>
+          )}
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <div className="mt-4 flex items-center justify-between text-sm text-ink-muted">
+          <span>第 {page} / {totalPages} 頁</span>
+          <div className="flex gap-2">
+            <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={page === 1} className="min-w-11 min-h-11 rounded-full border border-line-strong flex items-center justify-center hover:bg-surface-hover disabled:opacity-40" aria-label="上一頁">
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="min-w-11 min-h-11 rounded-full border border-line-strong flex items-center justify-center hover:bg-surface-hover disabled:opacity-40" aria-label="下一頁">
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 };
