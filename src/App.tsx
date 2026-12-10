@@ -36,9 +36,6 @@ type SyncResult = { ok: true; time: string } | { ok: false; message: string };
 const MonthlyBreakdownPage = lazy(() =>
   import('./components/MonthlyBreakdownPage').then(m => ({ default: m.MonthlyBreakdownPage }))
 );
-const CategoryDonut = lazy(() =>
-  import('./components/CategoryDonut').then(m => ({ default: m.CategoryDonut }))
-);
 const MonthCumulativeChart = lazy(() =>
   import('./components/MonthCumulativeChart').then(m => ({ default: m.MonthCumulativeChart }))
 );
@@ -474,14 +471,16 @@ export const App: React.FC = () => {
                 </div>
               )}
 
-              {/* 手機依序：類別進度 → 累計走勢 → 分類圓餅 → 明細；桌機兩欄：走勢＋圓餅、明細＋類別進度 */}
+              {/* 手機依序：類別進度 → 累計走勢 → 明細；桌機：走勢＋類別進度一列，明細整列 */}
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 min-w-0">
-                <div className="xl:col-span-5 xl:order-4 min-w-0">
+                <div className="xl:col-span-5 xl:order-2 min-w-0">
                   <BudgetProgressPanel
                     transactions={transactions}
                     monthlySummaries={dynamicMonthlySummaries}
                     selectedMonth={focusMonth}
                     budgets={budgets}
+                    selectedCategory={filters.selectedCategory}
+                    onCategoryClick={handleCategoryDrillDown}
                   />
                 </div>
 
@@ -496,18 +495,7 @@ export const App: React.FC = () => {
                   </Suspense>
                 </div>
 
-                <div className="xl:col-span-5 xl:order-2 min-w-0">
-                  <Suspense fallback={<ChartPlaceholder className="h-[24rem]" />}>
-                    <CategoryDonut
-                      transactions={transactions}
-                      selectedMonth={filters.selectedMonth}
-                      selectedCategory={filters.selectedCategory}
-                      onCategoryClick={handleCategoryDrillDown}
-                    />
-                  </Suspense>
-                </div>
-
-                <div id="transactions" className="xl:col-span-7 xl:order-3 min-w-0 scroll-mt-4">
+                <div id="transactions" className="xl:col-span-12 xl:order-3 min-w-0 scroll-mt-4">
                   <TransactionList
                     transactions={filteredTransactions}
                     selectedMonth={filters.selectedMonth}
