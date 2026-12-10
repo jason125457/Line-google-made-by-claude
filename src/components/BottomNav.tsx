@@ -11,8 +11,8 @@ interface BottomNavProps {
 /** Phone/tablet primary navigation (hidden on lg+, where the sidebar takes over). */
 export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, onOpenSettings }) => {
   const itemClass = (active: boolean) =>
-    `flex flex-col items-center justify-center gap-0.5 min-h-12 rounded-xl text-[11px] font-bold transition-colors ${
-      active ? 'text-primary-strong' : 'text-ink-muted hover:text-ink'
+    `flex flex-col items-center justify-center gap-0.5 min-h-12 rounded-xl text-xs transition-colors active:scale-[0.98] ${
+      active ? 'text-ink font-bold' : 'text-ink-muted hover:text-ink'
     }`;
   return (
     <nav

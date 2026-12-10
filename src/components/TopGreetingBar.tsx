@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, ChevronDown, RefreshCw, Coffee, Sun, Moon, Eye, EyeOff } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw, Eye, EyeOff } from 'lucide-react';
 import { DataSource } from '../types/finance';
 import { formatRelativeTime } from '../utils/dateUtils';
 import { useNow } from '../hooks/useNow';
@@ -8,7 +8,7 @@ const STALE_AFTER_MS = 6 * 60 * 60 * 1000;
 
 interface TopGreetingBarProps {
   selectedMonth: string;
-  availableMonths: string[];
+  availableMonths: string[]; // newest first
   onSelectMonth: (month: string) => void;
   isSyncing: boolean;
   onRefresh: () => void;
@@ -21,6 +21,13 @@ interface TopGreetingBarProps {
   onToggleHideAmounts: () => void;
 }
 
+const iconButton =
+  'min-h-11 min-w-11 flex items-center justify-center rounded-full border border-line-strong bg-surface text-ink-muted hover:text-ink hover:bg-surface-hover active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100 transition-colors';
+
+/**
+ * Page header: ‹ month › (the month name itself opens the full list, incl. 全部月份),
+ * sync status, privacy and sync buttons. No greeting (DESIGN.md §2.4).
+ */
 export const TopGreetingBar: React.FC<TopGreetingBarProps> = ({
   selectedMonth,
   availableMonths,
@@ -36,98 +43,69 @@ export const TopGreetingBar: React.FC<TopGreetingBarProps> = ({
   onToggleHideAmounts,
 }) => {
   const now = useNow();
-
-  // Determine greeting based on current hour
-  const currentHour = now.getHours();
-  const greeting = currentHour < 12 ? '早安' : currentHour < 18 ? '午安' : '晚安';
-  const GreetingIcon = currentHour < 12 ? Coffee : currentHour < 18 ? Sun : Moon;
-
   const relative = formatRelativeTime(lastSyncAt, now) || lastSyncTime || '';
   const isStale = !!lastSyncAt && now.getTime() - new Date(lastSyncAt).getTime() > STALE_AFTER_MS;
   const syncStatus = isSyncing
-    ? { text: '正在同步最新資料…', tone: 'text-slate-500' }
+    ? { text: '正在同步…', tone: 'text-ink-muted' }
     : dataSource === 'demo'
-      ? { text: 'Demo 示範資料', tone: 'text-slate-500' }
+      ? { text: '示範資料', tone: 'text-ink-muted' }
       : syncError && dataSource !== 'cloud'
-        ? { text: relative ? `同步失敗 · 顯示 ${relative}的資料` : '同步失敗', tone: 'text-rose-600' }
+        ? { text: relative ? `同步失敗・顯示${relative}的資料` : '同步失敗', tone: 'text-bad' }
         : relative
-          ? { text: `最後同步：${relative}${isStale ? ' · 可能不是最新' : ''}`, tone: isStale ? 'text-amber-700' : 'text-slate-500' }
-          : { text: '尚未同步', tone: 'text-slate-500' };
+          ? { text: `${relative}同步${isStale ? '・可能不是最新' : ''}`, tone: isStale ? 'text-warn' : 'text-ink-muted' }
+          : { text: '尚未同步', tone: 'text-ink-muted' };
 
-  const formatMonthLabel = (m: string) => {
-    const [y, mo] = m.split('-');
-    return `${y} 年 ${parseInt(mo, 10)} 月`;
-  };
+  const idx = availableMonths.indexOf(selectedMonth);
+  const older = idx >= 0 ? availableMonths[idx + 1] : undefined;
+  const newer = idx > 0 ? availableMonths[idx - 1] : undefined;
+  const label = (m: string) => (m ? `${m.slice(0, 4)} 年 ${parseInt(m.slice(5), 10)} 月` : '全部月份');
 
   return (
-    <div className={`relative z-10 flex ${showMonthSelector ? 'flex-col sm:flex-row sm:items-center' : 'flex-row items-center'} justify-between gap-3 sm:gap-4 pb-2 w-full min-w-0`}>
-      {/* One row unless the month selector needs its own line on phones */}
-      {/* Left: Greeting & Subtitle */}
-      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight truncate">
-              {greeting}，理財達人
-            </h2>
-            <GreetingIcon className="w-5 h-5 text-gold shrink-0" aria-hidden="true" />
-          </div>
-          <p className={`text-xs sm:text-sm mt-0.5 font-medium truncate ${syncStatus.tone}`} role="status">
-            {syncStatus.text}
-          </p>
-        </div>
-      </div>
-
-      {/* Right: Controls */}
-      <div className={`flex items-center ${showMonthSelector ? 'justify-between w-full' : 'justify-end'} sm:justify-end gap-2 sm:w-auto shrink-0`}>
-        {/* Month Selector Pill */}
-        {showMonthSelector && <div className="relative flex-1 sm:flex-initial min-w-0">
-          <div className="min-h-11 flex items-center justify-between gap-2 bg-white border border-line rounded-2xl px-3 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-slate-300 transition-colors w-full">
-            <div className="flex items-center gap-1.5 min-w-0 flex-1">
-              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+    <header className="flex items-center justify-between gap-3 min-w-0">
+      <div className="min-w-0">
+        {showMonthSelector ? (
+          <div className="flex items-center -ml-2">
+            <button onClick={() => older && onSelectMonth(older)} disabled={!older} className={`${iconButton} border-transparent bg-transparent`} aria-label="上個月">
+              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+            </button>
+            {/* The visible title is the label; an invisible select on top makes the whole title tappable. */}
+            <label className="relative min-h-11 flex items-center px-1 cursor-pointer">
+              <span className="font-serif font-bold text-xl sm:text-2xl text-ink tracking-wide whitespace-nowrap">{label(selectedMonth)}</span>
               <select
                 value={selectedMonth}
-                onChange={(e) => onSelectMonth(e.target.value)}
-                aria-label="選擇分析月份"
-                className="bg-transparent appearance-none pr-4 outline-none cursor-pointer font-bold text-slate-800 text-xs w-full truncate"
+                onChange={e => onSelectMonth(e.target.value)}
+                aria-label="選擇月份"
+                className="absolute inset-0 w-full opacity-0 cursor-pointer text-base"
               >
                 <option value="">全部月份</option>
-                {availableMonths.map((m) => (
-                  <option key={m} value={m}>
-                    {formatMonthLabel(m)}
-                  </option>
-                ))}
+                {availableMonths.map(m => <option key={m} value={m}>{label(m)}</option>)}
               </select>
-            </div>
-            <ChevronDown className="pointer-events-none w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+            </label>
+            <button onClick={() => newer && onSelectMonth(newer)} disabled={!newer} className={`${iconButton} border-transparent bg-transparent`} aria-label="下個月">
+              <ChevronRight className="w-5 h-5" aria-hidden="true" />
+            </button>
           </div>
-        </div>}
+        ) : (
+          <p className="font-serif font-bold text-xl text-ink tracking-wide lg:hidden">記帳本</p>
+        )}
+        <p className={`text-xs ${showMonthSelector ? 'pl-1' : ''} ${syncStatus.tone}`} role="status">{syncStatus.text}</p>
+      </div>
 
+      <div className="flex items-center gap-2 shrink-0">
         {/* Privacy mode: blurs every amount on every page (remembered on this device) */}
         <button
           onClick={onToggleHideAmounts}
           aria-pressed={hideAmounts}
-          className={`min-h-11 min-w-11 px-3 rounded-2xl border shadow-sm transition-colors flex items-center justify-center shrink-0 ${
-            hideAmounts ? 'bg-night border-night text-white' : 'bg-white border-line hover:bg-slate-50 text-slate-500'
-          }`}
-          title={hideAmounts ? '顯示金額' : '隱藏金額'}
           aria-label="隱藏金額"
+          title={hideAmounts ? '顯示金額' : '隱藏金額'}
+          className={hideAmounts ? `${iconButton} !bg-ink !text-surface !border-ink` : iconButton}
         >
           {hideAmounts ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
         </button>
-
-        {/* Sync button */}
-        <button
-          onClick={onRefresh}
-          disabled={isSyncing}
-          className="min-h-11 px-3 py-2 rounded-2xl bg-white border border-line hover:bg-slate-50 text-slate-700 shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5 text-xs font-semibold shrink-0"
-          title="重新同步 Google 試算表"
-          aria-label="重新同步 Google 試算表"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin text-teal-600' : 'text-slate-500'}`} />
-          <span>同步</span>
+        <button onClick={onRefresh} disabled={isSyncing} aria-label="重新同步 Google 試算表" title="重新同步 Google 試算表" className={iconButton}>
+          <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </header>
   );
 };
