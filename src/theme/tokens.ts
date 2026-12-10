@@ -1,7 +1,7 @@
 /**
  * Design tokens — single source of truth for colors.
  *
- * Theme「手帳」(2026-12): a ledger page on dot-grid paper, written in blue-black ink.
+ * Theme「手帳」(2026-12): a plain ledger page, written in blue-black ink.
  * Consumed by tailwind.config.ts (utility classes like `bg-canvas`, `border-line`,
  * `text-ink-muted`, `text-good`) and directly by Recharts, which needs raw hex values.
  * Components should never hard-code hex colors (or raw Tailwind palette colors); add a token here.
@@ -17,7 +17,6 @@ export const palette = {
   surfaceHover: '#F3F0E8',
   line: '#E4DFD4',        // hairline rules between ledger rows
   lineStrong: '#D9D3C7',  // card edges, control borders
-  dot: '#D6D0C3',         // dot-grid paper pattern
   margin: '#E3B5B5',      // the notebook's red margin line (decoration only, never text)
 
   // Ink
