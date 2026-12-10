@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildMonthInsights, monthProgress, pickTopInsights, Insight } from '../insights';
+import { buildMonthInsights, monthProgress, monthVerdict, pickTopInsights, Insight } from '../insights';
 import { resolveCategoryBudgets } from '../financeCalculations';
 import { Transaction, TransactionCategory } from '../../types/finance';
 
@@ -72,5 +72,24 @@ describe('pickTopInsights', () => {
   });
   it('returns fewer when there are fewer', () => {
     expect(pickTopInsights([ins('weekend', 'info')])).toHaveLength(1);
+  });
+});
+
+describe('monthVerdict', () => {
+  const current = { daysInMonth: 30, elapsedDays: 10, daysLeft: 21, isCurrent: true, fraction: 10 / 30 };
+  const past = { ...current, elapsedDays: 30, daysLeft: 0, isCurrent: false, fraction: 1 };
+
+  it('is on track when spending is near the even pace', () => {
+    expect(monthVerdict(3000, 9000, current, 8000)).toMatchObject({ tone: 'good', text: '進度正常', amount: 1000 });
+  });
+  it('warns when spending runs ahead of pace and the projection overshoots', () => {
+    expect(monthVerdict(4500, 9000, current, 13500)).toMatchObject({ tone: 'warn', amount: 4500 });
+  });
+  it('is bad once the budget is gone', () => {
+    expect(monthVerdict(9500, 9000, current, 28500)).toMatchObject({ tone: 'bad', amount: 500 });
+  });
+  it('judges a finished month by what is left', () => {
+    expect(monthVerdict(8000, 9000, past, null)).toMatchObject({ tone: 'good', amount: 1000 });
+    expect(monthVerdict(9200, 9000, past, null)).toMatchObject({ tone: 'bad', amount: 200 });
   });
 });

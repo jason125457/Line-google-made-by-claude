@@ -423,25 +423,6 @@ export const App: React.FC = () => {
             <DashboardSkeleton />
           ) : activeTab === 'dashboard' ? (
             <>
-              {/* Demo Mode Alert Banner */}
-              {dataSource === 'demo' && (
-                <div className="bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                  <div className="flex items-start sm:items-center space-x-2.5 text-violet-900">
-                    <Info className="w-4 h-4 mt-0.5 sm:mt-0 shrink-0" aria-hidden="true" />
-                    <p>
-                      <strong className="font-bold">Demo 示範模式：</strong>
-                      目前顯示的是擬真範例資料。連線您的 Google 試算表後，就會改為顯示您的記帳資料。
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setIsSyncModalOpen(true)}
-                    className="px-3.5 py-1.5 rounded-xl font-semibold bg-violet-600 hover:bg-violet-700 text-white shadow-sm shrink-0 transition-colors whitespace-nowrap self-start sm:self-auto"
-                  >
-                    連線 Google 試算表
-                  </button>
-                </div>
-              )}
-
               {((dataSource === 'cache' && syncError) || dataSource === 'error') && (
                 <div className={`rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs border ${
                   dataSource === 'cache'
@@ -470,17 +451,28 @@ export const App: React.FC = () => {
                 </div>
               )}
 
-              {/* 首屏：本月還可以花 / 每天可花 / 預算進度 / 月底推估 / 較上月同期（手機另含最近記帳） */}
+              {/* 首屏：已花 / 結論 / 預算尺 / 預算還剩・每天可花・月底推估 */}
               <MonthOverviewCard
                 transactions={transactions}
                 monthlySummaries={dynamicMonthlySummaries}
                 selectedMonth={focusMonth}
                 budgets={budgets}
-                onViewAll={() => document.getElementById('transactions')?.scrollIntoView({
-                  behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-                  block: 'start',
-                })}
               />
+
+              {dataSource === 'demo' && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-dashed border-line-strong px-4 py-3 text-sm text-ink-muted">
+                  <p className="flex items-start gap-2">
+                    <Info className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>這是示範資料。連線你的 Google 試算表後，就會顯示你自己的記帳。</span>
+                  </p>
+                  <button
+                    onClick={() => setIsSyncModalOpen(true)}
+                    className="min-h-11 px-4 rounded-full border border-primary text-primary font-bold hover:bg-surface-hover active:scale-[0.98] shrink-0 self-start sm:self-auto"
+                  >
+                    連線 Google 試算表
+                  </button>
+                </div>
+              )}
 
               {/* 手機依序：類別進度 → 累計走勢 → 分類圓餅 → 明細；桌機兩欄：走勢＋圓餅、明細＋類別進度 */}
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 min-w-0">

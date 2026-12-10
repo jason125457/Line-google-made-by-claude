@@ -46,6 +46,19 @@
 }
 
 @layer components {
+  /* 手帳 page: dot-grid paper with the red margin line (DESIGN.md §2.5) */
+  .paper-page {
+    @apply relative bg-surface rounded-lg;
+    background-image: radial-gradient(theme('colors.dot') 1px, transparent 1.2px);
+    background-size: 18px 18px;
+    background-position: 9px 9px;
+    box-shadow: 0 1px 0 theme('colors.line.strong'), 0 10px 24px -16px rgb(60 50 30 / 0.35);
+  }
+  .paper-page::before {
+    content: "";
+    @apply absolute inset-y-0 left-5 sm:left-7 w-px bg-margin;
+  }
+
   /* Warm modern fintech card surface */
   .fintech-card {
     @apply bg-white border border-line rounded-[24px] transition-all duration-200;

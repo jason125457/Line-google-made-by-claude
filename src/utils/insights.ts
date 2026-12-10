@@ -144,3 +144,42 @@ export function pickTopInsights(insights: Insight[], count = 2): Insight[] {
     .slice(0, count)
     .map(x => x.insight);
 }
+
+export interface MonthVerdict {
+  tone: 'good' | 'warn' | 'bad';
+  text: string;   // short headline, e.g. 進度正常
+  /** One sentence; `amount` follows `before` (blurred in privacy mode). */
+  before: string;
+  amount: number;
+}
+
+/** Spending leads the even budget pace by more than this share of the budget → 花得比計畫快. */
+const VERDICT_MARGIN = 0.05;
+
+/**
+ * The first-screen answer to "am I OK this month?". `projected` is the month-end estimate
+ * (null until there are enough days to estimate).
+ */
+export function monthVerdict(
+  spent: number,
+  budget: number,
+  progress: MonthProgress,
+  projected: number | null
+): MonthVerdict {
+  const remaining = budget - spent;
+  if (!progress.isCurrent) {
+    return remaining >= 0
+      ? { tone: 'good', text: '這個月守住預算', before: '結餘 ', amount: remaining }
+      : { tone: 'bad', text: '這個月超出預算', before: '多花了 ', amount: -remaining };
+  }
+  if (remaining < 0) return { tone: 'bad', text: '已經超出預算', before: '已經多花 ', amount: -remaining };
+  const paceDiff = spent - budget * progress.fraction;
+  if (paceDiff > budget * VERDICT_MARGIN) {
+    return projected !== null && projected > budget
+      ? { tone: 'warn', text: '花得比計畫快', before: '照這速度，月底會超支 ', amount: projected - budget }
+      : { tone: 'warn', text: '花得比計畫快', before: '比預算進度多花 ', amount: paceDiff };
+  }
+  return projected !== null && projected <= budget
+    ? { tone: 'good', text: '進度正常', before: '照這速度，月底還會剩 ', amount: budget - projected }
+    : { tone: 'good', text: '進度正常', before: '比預算進度少花 ', amount: Math.max(-paceDiff, 0) };
+}
