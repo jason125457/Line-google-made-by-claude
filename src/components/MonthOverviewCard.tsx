@@ -20,7 +20,7 @@ const TONE = {
 
 const fmt = (n: number) => Math.round(n).toLocaleString();
 const Amount: React.FC<{ v: number; className?: string }> = ({ v, className = '' }) => (
-  <span className={`amount font-number tabular-nums tracking-tight whitespace-nowrap ${className}`}>NT$ {fmt(v)}</span>
+  <span className={`amount tabular-nums tracking-tight whitespace-nowrap ${className}`}>NT$ {fmt(v)}</span>
 );
 
 /**
@@ -64,17 +64,17 @@ export const MonthOverviewCard: React.FC<MonthOverviewCardProps> = ({
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
         <div className="min-w-0">
           <p className="text-sm text-ink-muted">{dateLine}</p>
-          <h2 className="mt-4 font-serif font-bold text-base text-ink">
+          <h2 className="mt-4 font-bold text-base text-ink">
             {isCurrent ? '這個月已經花了' : `${monthNum} 月花了`}
           </h2>
           <p className="mt-1 flex items-baseline gap-2 text-ink">
-            <span className="amount font-number font-semibold tabular-nums tracking-tight text-[64px] leading-none sm:text-7xl">
+            <span className="amount font-semibold tabular-nums tracking-tight text-[64px] leading-none sm:text-7xl">
               {fmt(spent)}
             </span>
-            <span className="font-serif font-bold text-lg text-ink-muted">元</span>
+            <span className="font-bold text-lg text-ink-muted">元</span>
           </p>
 
-          <p className={`mt-5 flex items-center gap-2.5 font-serif font-bold text-xl ${tone.text}`}>
+          <p className={`mt-5 flex items-center gap-2.5 font-bold text-xl ${tone.text}`}>
             <tone.Icon className="w-6 h-6 shrink-0" aria-hidden="true" />
             {verdict.text}
           </p>
@@ -140,7 +140,7 @@ export const MonthOverviewCard: React.FC<MonthOverviewCardProps> = ({
 
 const LedgerRow: React.FC<{ label: string; note?: string; children: React.ReactNode }> = ({ label, note, children }) => (
   <div className="flex items-baseline gap-2 py-3 border-b border-line">
-    <dt className="font-serif font-bold text-base text-ink shrink-0">{label}</dt>
+    <dt className="font-bold text-base text-ink shrink-0">{label}</dt>
     <span className="flex-1 border-b-[1.5px] border-dotted border-line-strong -translate-y-1" aria-hidden="true" />
     <dd className="text-right text-2xl text-ink">
       {children}

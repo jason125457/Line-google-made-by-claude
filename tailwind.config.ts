@@ -8,12 +8,9 @@ export default {
   ],
   theme: {
     extend: {
-      // 手帳 theme: Chinese headings in a serif (Noto Serif TC, loaded non-blocking, weight 700 only),
-      // numbers in Newsreader, body text in each platform's own Traditional Chinese UI font.
+      // Plus Jakarta Sans for Latin and digits; Chinese uses each platform's own UI font.
       fontFamily: {
         sans: [...f.sans],
-        serif: [...f.serif],
-        number: [...f.number],
       },
       // Semantic tokens from src/theme/tokens.ts — use these instead of raw hex values.
       colors: {

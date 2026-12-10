@@ -118,11 +118,10 @@ export const categoryColorsOnDark: Record<string, string> = {
   '雜支': '#9171F0',
 };
 
-/** Typefaces. Chinese headings use a serif (明體); numbers use Newsreader with lining tabular figures. */
+/** Typefaces: Plus Jakarta Sans for Latin and digits, the system font for Chinese (no CJK web font). */
 export const fonts = {
-  serif: ['"Noto Serif TC"', '"Songti TC"', '"PMingLiU"', 'serif'],
-  number: ['Newsreader', '"Noto Serif TC"', 'serif'],
   sans: [
+    '"Plus Jakarta Sans"',   // Latin + digits; CJK falls through to the system font
     '"PingFang TC"',          // iOS / macOS
     '"Noto Sans TC"',         // installed locally (desktop)
     '"Noto Sans CJK TC"',     // Android / Linux

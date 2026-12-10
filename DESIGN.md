@@ -80,18 +80,16 @@ Future days are not filled at all (blank paper), so they never look like "spent 
 
 | Role | Family | Class | Size / weight |
 |---|---|---|---|
-| Page titles, section headings, verdicts, labels next to big numbers | Noto Serif TC 700 | `font-serif font-bold` | 20–34px |
-| Money and other numbers | Newsreader 400/600, lining tabular figures | `font-number tabular-nums` | hero 64–72px, row 18–24px |
-| Body, captions, controls | system Traditional Chinese UI font | `font-sans` | 13–16px |
+| Headings, verdicts, labels next to big numbers | system Traditional Chinese UI font, bold | `font-bold` | 20–34px |
+| Money and other numbers | Plus Jakarta Sans 600, tabular figures | `font-semibold tabular-nums` | hero 64–72px, row 18–24px |
+| Body, captions, controls | Plus Jakarta Sans (Latin) + system Chinese font | `font-sans` | 13–16px |
 
 - **Minimum text size is 12px** (`text-xs`). 11px is allowed only for chart axis ticks. No 9–10px text.
 - Body text 15–16px on phones; inputs are 16px on phones so iOS does not zoom.
-- Headings use `tracking-wide` (0.04em) on serif Chinese; numbers use `tracking-tight`.
-- Weights actually loaded: Noto Serif TC 700, Newsreader 400/600. Do not use `font-extrabold` /
-  `font-black` — those weights are not loaded and silently render as 700.
-- Fonts load **without blocking first paint** (`index.html`, `media="print"` swap). Noto Serif TC
-  is served by Google Fonts in unicode-range slices, so a page fetches only the slices its headings
-  use. Until fonts arrive, the fallbacks are Songti TC (Apple) / PMingLiU (Windows) / serif.
+- Numbers use `tracking-tight`.
+- Only Plus Jakarta Sans 400–700 is loaded. No CJK web fonts (2026-12: a serif 明體 + Newsreader
+  was tried and rejected as ugly). Do not use `font-extrabold` / `font-black`: big numbers look
+  too heavy.
 - No all-caps eyebrow labels, no greeting line ("晚安，理財達人"), no "PRO" badge.
 
 ### 2.5 Surfaces, rules and radius
@@ -105,7 +103,7 @@ Future days are not filled at all (blank paper), so they never look like "spent 
 
 ### 2.6 Money and privacy
 
-- Every amount: `font-number tabular-nums tracking-tight`.
+- Every amount: `tabular-nums tracking-tight`.
 - **Privacy mode blurs the `.amount` class**, wrapped tightly around the amount only (never the
   label, never counts like 「5 筆」 or 「3 天」). Percentages of budget are not blurred.
   (Migration: components still using `tabular-nums` as the blur hook move to `.amount` as they are redesigned.)

@@ -47,7 +47,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-30 bg-surface border-r border-line-strong select-none">
       <div className="px-7 pt-8 pb-6">
-        <p className="font-serif font-bold text-2xl text-ink tracking-wide">記帳本</p>
+        <p className="font-bold text-2xl text-ink">記帳本</p>
       </div>
 
       <nav aria-label="主要導覽" className="flex-1 px-4 space-y-1 overflow-y-auto">

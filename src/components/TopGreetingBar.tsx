@@ -70,7 +70,7 @@ export const TopGreetingBar: React.FC<TopGreetingBarProps> = ({
             </button>
             {/* The visible title is the label; an invisible select on top makes the whole title tappable. */}
             <label className="relative min-h-11 flex items-center px-1 cursor-pointer">
-              <span className="font-serif font-bold text-xl sm:text-2xl text-ink tracking-wide whitespace-nowrap">{label(selectedMonth)}</span>
+              <span className="font-bold text-xl sm:text-2xl text-ink whitespace-nowrap">{label(selectedMonth)}</span>
               <select
                 value={selectedMonth}
                 onChange={e => onSelectMonth(e.target.value)}
@@ -86,7 +86,7 @@ export const TopGreetingBar: React.FC<TopGreetingBarProps> = ({
             </button>
           </div>
         ) : (
-          <p className="font-serif font-bold text-xl text-ink tracking-wide lg:hidden">記帳本</p>
+          <p className="font-bold text-xl text-ink lg:hidden">記帳本</p>
         )}
         <p className={`text-xs ${showMonthSelector ? 'pl-1' : ''} ${syncStatus.tone}`} role="status">{syncStatus.text}</p>
       </div>
