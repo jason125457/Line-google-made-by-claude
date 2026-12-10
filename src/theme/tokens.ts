@@ -1,59 +1,78 @@
 /**
  * Design tokens — single source of truth for colors.
  *
- * Consumed by tailwind.config.ts (as utility classes like `bg-canvas`, `border-line`,
- * `text-ink-muted`, `bg-gold`) and directly by Recharts, which needs raw hex values.
- * Components should never hard-code hex colors; add a token here instead.
+ * Theme「手帳」(2026-12): a ledger page on dot-grid paper, written in blue-black ink.
+ * Consumed by tailwind.config.ts (utility classes like `bg-canvas`, `border-line`,
+ * `text-ink-muted`, `text-good`) and directly by Recharts, which needs raw hex values.
+ * Components should never hard-code hex colors (or raw Tailwind palette colors); add a token here.
+ *
+ * Contrast notes (WCAG, on `surface` #FBFAF6): ink 13.7 · inkMuted 5.7 · inkSubtle 4.6 ·
+ * good 6.0 · warn 5.9 · bad 6.3 — every text token clears 4.5:1, on `canvas` too except inkSubtle.
  */
 
 export const palette = {
-  // Surfaces
-  canvas: '#FBF9F5',      // page background (warm cream)
-  surface: '#FFFFFF',     // cards
-  surfaceHover: '#F5F2EB',
-  line: '#ECE7DE',        // 1px hairline borders on cream
+  // Paper
+  canvas: '#ECE8DF',      // the desk behind the pages
+  surface: '#FBFAF6',     // a page / card
+  surfaceHover: '#F3F0E8',
+  line: '#E4DFD4',        // hairline rules between ledger rows
+  lineStrong: '#D9D3C7',  // card edges, control borders
+  dot: '#D6D0C3',         // dot-grid paper pattern
+  margin: '#E3B5B5',      // the notebook's red margin line (decoration only, never text)
 
-  // Text
-  ink: '#0F172A',         // primary text (slate-900)
-  inkMuted: '#64748B',    // secondary text, axis labels (slate-500)
-  inkSubtle: '#94A3B8',   // captions, minor ticks (slate-400)
+  // Ink
+  ink: '#1F2A44',         // blue-black ink: primary text, big numbers
+  inkMuted: '#5B6475',    // secondary text, captions, axis labels
+  inkSubtle: '#6B7280',   // least important text; ≥4.5:1 on surface only — never on canvas
 
-  // Brand
-  primary: '#0D9488',     // teal-600
-  primaryStrong: '#0F766E', // teal-700
-  primaryDeep: '#042F2E', // selected bars
-  primarySoft: '#2DD4BF', // in-progress month
+  // Brand = the pen
+  primary: '#2B4C7E',     // links, focus ring, active nav
+  primaryStrong: '#1F2A44',
+  primaryDeep: '#141C30', // selected bars
+  primarySoft: '#9FB3D6', // in-progress month bars, light fills
 
-  // Accents
-  gold: '#E5A93C',
-  goldStrong: '#D4982E',
-  goldDeep: '#B87C1E',
-  warning: '#F59E0B',     // averages / large amounts (amber-500)
-  danger: '#E11D48',      // over budget (rose-600)
-  compare: '#6366F1',     // comparison series, e.g. last month (indigo-500)
+  // Status — reserved; always paired with an icon or words
+  good: '#2E6B4F',        // on track / spent less
+  warn: '#8F530A',        // spending faster than planned
+  bad: '#B3261E',         // over budget
+  goodTint: '#E4EFE8',
+  warnTint: '#F6EAD8',
+  badTint: '#F8E3E0',
 
-  // Dark sidebar
-  night: '#111A18',
-  nightRaised: '#182622',
-  nightCard: '#14201D',
-  nightLine: '#233530',
+  // Legacy names kept so older components compile; map onto the theme above.
+  gold: '#8F530A',        // was the gold accent; now the pencil-ochre highlight (= warn hue)
+  goldStrong: '#7A4608',
+  goldDeep: '#653A06',
+  warning: '#8F530A',     // averages / large amounts
+  danger: '#B3261E',      // over budget
+  compare: '#B9B2A3',     // comparison series, e.g. last month (light pencil line)
+
+  // Ink-blue surfaces (the review hero card; was the dark sidebar)
+  night: '#1F2A44',
+  nightRaised: '#27344F',
+  nightCard: '#222E4A',
+  nightLine: '#34425F',
 
   // Chart chrome
-  grid: '#F1F5F9',        // slate-100
-  axis: '#E2E8F0',        // slate-200
-  hover: '#F8FAFC',       // slate-50
+  grid: '#E4DFD4',
+  axis: '#D9D3C7',
+  hover: '#F3F0E8',
+  pace: '#8A8F99',        // even-spend budget line (dotted)
+  projection: '#8F530A',  // month-end projection (dashed)
 } as const;
 
 /**
- * Category colors (chart fills and legend dots). Validated with the dataviz palette checker in the
- * fixed stack order below (生活 → 雜支): lightness band, chroma floor, adjacent CVD separation, 3:1 contrast.
+ * Category colors (chart fills and legend dots), like colored pencils on paper. Validated with the
+ * dataviz palette checker in the fixed stack order below (生活 → 雜支) on surface #FBFAF6:
+ * lightness band, chroma floor, adjacent CVD separation (worst 家用↔社交 ΔE 8.5 protan, so
+ * category marks always carry a text label), normal-vision floor, 3:1 contrast.
  */
 export const categoryColors: Record<string, string> = {
-  '生活': '#0D9488', // teal-600
-  '家用': '#2563EB', // blue-600
-  '社交': '#EC4899', // pink-500
-  '娛樂': '#D97706', // amber-600 (amber-500 failed 3:1 contrast on white)
-  '雜支': '#4A3AA7', // deep violet (slate read as gray and failed the chroma floor)
+  '生活': '#3B7F3A', // leaf green
+  '家用': '#2E5C9A', // ink blue
+  '社交': '#B5486B', // rose
+  '娛樂': '#B7791F', // ochre
+  '雜支': '#6A4C93', // violet
 };
 
 export const categoryFallback = palette.inkSubtle;
@@ -61,13 +80,13 @@ export const categoryFallback = palette.inkSubtle;
 export const categoryColor = (category: string): string =>
   categoryColors[category] ?? categoryFallback;
 
-/** Darker category hues for small text on white or on the tint below (≥4.5:1). */
+/** Darker category hues for small text on surface or on the tint below (all ≥5.6:1 on surface). */
 export const categoryTextColors: Record<string, string> = {
-  '生活': '#0F766E', // teal-700
-  '家用': '#1D4ED8', // blue-700
-  '社交': '#BE185D', // pink-700
-  '娛樂': '#B45309', // amber-700
-  '雜支': '#4A3AA7',
+  '生活': '#2F6A2E',
+  '家用': '#2A5490',
+  '社交': '#9C3A5B',
+  '娛樂': '#8A5A12',
+  '雜支': '#5E4285',
 };
 
 export const categoryTextColor = (category: string): string =>
@@ -77,23 +96,40 @@ export const categoryTextColor = (category: string): string =>
 export const categoryTint = (category: string): string => `${categoryColor(category)}1A`;
 
 /**
- * Calendar heat scale (sequential, one hue, light → dark). Index = heat level 1–5;
- * text colors keep ≥4.5:1 contrast on each step (white only on the two darkest).
+ * Calendar heat scale (sequential, one ink-blue hue, light → dark). Index = heat level 1–5;
+ * index 0 = nothing spent. Validated as ordinal on surface (monotone L, step gaps, light end ≥2:1);
+ * text colors keep ≥4.5:1 on each step (white only on the three darkest).
  */
 export const heatScale: { bg: string; fg: string }[] = [
-  { bg: '#F8FAFC', fg: '#64748B' }, // 0: nothing spent
-  { bg: '#CCFBF1', fg: '#134E4A' },
-  { bg: '#99F6E4', fg: '#134E4A' },
-  { bg: '#2DD4BF', fg: '#0F172A' },
-  { bg: '#0F766E', fg: '#FFFFFF' },
-  { bg: '#134E4A', fg: '#FFFFFF' },
+  { bg: '#F3F0E8', fg: '#5B6475' }, // 0: nothing spent
+  { bg: '#9FB3D6', fg: '#141C30' },
+  { bg: '#7A93C3', fg: '#141C30' },
+  { bg: '#5571A8', fg: '#FFFFFF' },
+  { bg: '#38518E', fg: '#FFFFFF' },
+  { bg: '#1F2A44', fg: '#FFFFFF' },
 ];
 
-/** Lighter category hues for dark surfaces (e.g. the review hero card on palette.night). */
+/** Lighter category hues for ink-blue surfaces (palette.night). Validated in dark mode on #1F2A44. */
 export const categoryColorsOnDark: Record<string, string> = {
-  '生活': '#2DD4BF',
-  '家用': '#60A5FA',
-  '社交': '#F472B6',
-  '娛樂': '#FBBF24',
-  '雜支': '#A78BFA',
+  '生活': '#2BA888',
+  '家用': '#5A88F0',
+  '社交': '#E0648F',
+  '娛樂': '#C98A1E',
+  '雜支': '#9171F0',
+};
+
+/** Typefaces. Chinese headings use a serif (明體); numbers use Newsreader with lining tabular figures. */
+export const fonts = {
+  serif: ['"Noto Serif TC"', '"Songti TC"', '"PMingLiU"', 'serif'],
+  number: ['Newsreader', '"Noto Serif TC"', 'serif'],
+  sans: [
+    '"PingFang TC"',          // iOS / macOS
+    '"Noto Sans TC"',         // installed locally (desktop)
+    '"Noto Sans CJK TC"',     // Android / Linux
+    '"Microsoft JhengHei UI"', // Windows
+    '"Microsoft JhengHei"',
+    'system-ui',
+    '-apple-system',
+    'sans-serif',
+  ],
 };

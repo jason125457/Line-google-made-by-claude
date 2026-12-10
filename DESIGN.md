@@ -1,74 +1,157 @@
-# DESIGN.md - Personal Finance Dashboard (Revolut & Stripe Inspired)
+# DESIGN.md — 記帳本「手帳」設計系統
 
-> Design System specification for AI coding agents and frontend implementation.
-> Inspired by the precision, typography, and visual hierarchy of **Revolut** and **Stripe**.
-
----
-
-## 1. Brand & Design Philosophy
-- **Core Character**: Premium Digital Banking & Fintech Precision.
-- **Visual Rhythm**: High breathing room, crisp 1px hairline borders, generous white space, and authoritative data hierarchy.
-- **Density**: High clarity with balanced density; data points feel grounded, not crowded.
+> Design system for AI coding agents and frontend work. Replaces the earlier Revolut/Stripe-inspired
+> fintech look (2026-12 redesign). The previous look is kept only in git history; do not mix the two.
+> Chosen from three prototypes (手帳 / 簡潔數字 / 深色) on branch `prototype/overview-styles`.
 
 ---
 
-## 2. Design Tokens
+## 1. Idea
 
-### 2.1 Color Palette
+**A ledger page you write in, not a banking app.** Dot-grid paper, blue-black ink, colored-pencil
+categories, serif headings like a printed notebook. Each screen should read like a page of a
+personal 手帳: a date at the top, one clear sentence about how the month is going, then the details.
 
-**Source of truth: [`src/theme/tokens.ts`](src/theme/tokens.ts).** It feeds both `tailwind.config.ts`
-(utility classes) and Recharts (raw hex). Components must not hard-code hex values — add a token instead.
-
-| Role | Token / class | Value |
-|---|---|---|
-| Page background (warm cream) | `bg-canvas` | `#FBF9F5` |
-| Card surface / hover | `bg-surface`, `hover:bg-surface-hover` | `#FFFFFF` / `#F5F2EB` |
-| Hairline border | `border-line` | `#ECE7DE` |
-| Text primary / secondary / caption | `text-ink`, `text-ink-muted`, `text-ink-subtle` | `#0F172A` / `#64748B` / `#94A3B8` |
-| Primary (teal) | `bg-primary`, `primary-strong`, `primary-deep`, `primary-soft` | `#0D9488` / `#0F766E` / `#042F2E` / `#2DD4BF` |
-| Gold accent (sidebar active, highlights) | `gold`, `gold-strong`, `gold-deep` | `#E5A93C` / `#D4982E` / `#B87C1E` |
-| Dark sidebar & dark cards | `bg-night`, `night-raised`, `night-card`, `night-line` | `#111A18` / `#182622` / `#14201D` / `#233530` |
-| Warning (large amounts, averages) | `palette.warning` / `amber-500` | `#F59E0B` |
-| Over budget | `rose-600` / `rose-500` | `#E11D48` |
-
-### 2.2 Category Color Mapping
-Use `categoryColor(category)` from `src/theme/tokens.ts` for chart fills and dots.
-- **生活**: `#0D9488` (Teal) · **家用**: `#2563EB` (Blue) · **社交**: `#EC4899` (Pink) · **娛樂**: `#D97706` (Amber 600) · **雜支**: `#4A3AA7` (Deep violet)
-- Stacked charts always use this fixed order bottom → top. The set passes the dataviz palette validator for adjacent pairs
-  (lightness band, chroma floor, CVD separation, 3:1 contrast); identity is also carried by legends, labels and tooltips.
-
-### 2.2b Budgets
-- Per-category monthly budgets come from the 「預算設定」 sheet (GAS `setupBudgetSheet()` creates it).
-- Categories without a budget fall back to a reference split of the six-month average and are labelled 「參考」.
-- Over-budget states always carry text (「超支 120%」), never color alone.
-
-### 2.2c First screen
-The dashboard opens with `MonthOverviewCard` on every width: what is left to spend this month, the daily
-allowance, and a budget bar with a tick where an even pace would be today. Phones also get the five most
-recent records. Category text and tinted chips use `categoryTextColor` / `categoryTint`.
-
-### 2.3 Typography
-- **Primary Font**: `Plus Jakarta Sans` (Latin and digits, the only web font) → system Traditional Chinese UI font:
-  `PingFang TC` (Apple) · `Noto Sans TC` / `Noto Sans CJK TC` (local / Android) · `Microsoft JhengHei UI` (Windows).
-  Defined once as Tailwind `fontFamily.sans`; no CJK web font is downloaded.
-- **Number Treatment**: `tabular-nums` (`font-variant-numeric: tabular-nums`) for jitter-free alignment.
-- **Tracking**:
-  - Display Numbers: `-0.03em` (`tracking-tight`)
-  - Headings: `-0.015em`
-  - Labels & Eyebrows: `0.05em` (`tracking-wider`, uppercase)
-
-### 2.4 Surface & Elevation
-- **Card Shadow / Hover Elevation / Border**: defined once by `.fintech-card` in `src/index.css`
-  (hairline `border-line`, two-layer soft shadow that deepens on hover).
-- **Border Radius**:
-  - Metric Cards: `24px` (`rounded-3xl`)
-  - Container / Charts: `24px` (`rounded-3xl`)
-  - Pills & Badges: `9999px` (`rounded-full`)
-  - Buttons & Inputs: `12px` (`rounded-xl`)
+Principles:
+- **One verdict before any number.** Every screen that shows money first answers "am I OK?" in
+  plain words (進度正常 / 花得比計畫快 / 已經超出預算), with a status color *and* an icon.
+- **Say each fact once.** A number appears in one place per screen. Charts never repeat the hero.
+- **Paper, not cards.** Content sits on pages separated by hairline rules and dotted leaders, not
+  in a grid of identical rounded cards. Use a page/card surface only when it groups a real unit.
+- **Spend boldness in one place**: the big spent number and its ruler. Everything else is quiet.
 
 ---
 
-## 3. Micro-interactions
-- **Active state**: `active:scale-[0.98]` on buttons and actionable cards.
-- **Focus**: every control gets a 2px primary outline on `:focus-visible` (see `src/index.css`).
-- **Chart Tooltip**: Glassmorphism (`backdrop-blur-md bg-slate-900/90 text-white border border-white/10 rounded-2xl`).
+## 2. Tokens
+
+**Source of truth: [`src/theme/tokens.ts`](src/theme/tokens.ts)**, consumed by `tailwind.config.ts`
+(utility classes) and by Recharts (raw hex). Components never hard-code hex values **or raw Tailwind
+palette colors** (`slate-*`, `teal-*`, `violet-*`…): add a token instead.
+
+### 2.1 Color
+
+| Role | Class | Value | Notes |
+|---|---|---|---|
+| Desk (page background) | `bg-canvas` | `#ECE8DF` | behind the pages |
+| Page / card surface | `bg-surface`, `hover:bg-surface-hover` | `#FBFAF6` / `#F3F0E8` | |
+| Hairline rule | `border-line` | `#E4DFD4` | between ledger rows |
+| Card edge / control border | `border-line-strong` | `#D9D3C7` | |
+| Dot grid / margin line | `dot`, `margin` | `#D6D0C3` / `#E3B5B5` | decoration only, never text |
+| Ink (text, big numbers) | `text-ink` | `#1F2A44` | 13.7:1 on surface |
+| Secondary text | `text-ink-muted` | `#5B6475` | 5.7:1 on surface, 4.9:1 on canvas |
+| Least important text | `text-ink-subtle` | `#6B7280` | 4.6:1 **on surface only** — never on canvas |
+| Pen (links, focus, active nav) | `primary`, `primary-strong/deep/soft` | `#2B4C7E` / `#1F2A44` / `#141C30` / `#9FB3D6` | |
+| Status: on track | `text-good`, `bg-good-tint` | `#2E6B4F` / `#E4EFE8` | |
+| Status: faster than plan | `text-warn`, `bg-warn-tint` | `#8F530A` / `#F6EAD8` | |
+| Status: over budget | `text-bad`, `bg-bad-tint` | `#B3261E` / `#F8E3E0` | |
+| Ink-blue surface (review hero) | `bg-night`, `night-raised/card/line` | `#1F2A44` / `#27344F` / `#222E4A` / `#34425F` | |
+
+- **Good / bad are one pair everywhere.** "Spent less" is always `good`, "spent more / faster" is
+  `warn`, "over budget" is `bad`. Never teal for one and emerald for another.
+- Status colors are reserved for status. They never color a category or a chart series.
+- Legacy tokens `gold*`, `warning`, `danger`, `compare` still exist so old components compile; they
+  map onto ochre/`warn`, `bad` and a light pencil gray. Do not use them in new code; they go away as
+  each component is redesigned.
+
+### 2.2 Category colors (colored pencils)
+
+`categoryColor()` for fills and dots, `categoryTextColor()` for small text, `categoryTint()` for chip
+backgrounds. Fixed order, bottom → top in stacks: **生活 → 家用 → 社交 → 娛樂 → 雜支**.
+
+| | Fill | Text (≥5.6:1) | On ink-blue (`categoryColorsOnDark`) |
+|---|---|---|---|
+| 生活 | `#3B7F3A` leaf green | `#2F6A2E` | `#2BA888` |
+| 家用 | `#2E5C9A` ink blue | `#2A5490` | `#5A88F0` |
+| 社交 | `#B5486B` rose | `#9C3A5B` | `#E0648F` |
+| 娛樂 | `#B7791F` ochre | `#8A5A12` | `#C98A1E` |
+| 雜支 | `#6A4C93` violet | `#5E4285` | `#9171F0` |
+
+Validated with the dataviz palette checker (light on `#FBFAF6`, dark on `#1F2A44`): lightness band,
+chroma floor, adjacent CVD separation, normal-vision floor, 3:1 contrast. The weakest pair is
+家用↔社交 under protanopia (ΔE 8.5), so **a category mark is always next to its name** — never color alone.
+
+### 2.3 Sequential (calendar heat)
+
+`heatScale`: one ink-blue hue, `#F3F0E8` (nothing spent) → `#9FB3D6` → `#7A93C3` → `#5571A8` →
+`#38518E` → `#1F2A44`. Validated as ordinal on surface; each step has a text color at ≥4.5:1.
+Future days are not filled at all (blank paper), so they never look like "spent nothing".
+
+### 2.4 Typography
+
+| Role | Family | Class | Size / weight |
+|---|---|---|---|
+| Page titles, section headings, verdicts, labels next to big numbers | Noto Serif TC 700 | `font-serif font-bold` | 20–34px |
+| Money and other numbers | Newsreader 400/600, lining tabular figures | `font-number tabular-nums` | hero 64–72px, row 18–24px |
+| Body, captions, controls | system Traditional Chinese UI font | `font-sans` | 13–16px |
+
+- **Minimum text size is 12px** (`text-xs`). 11px is allowed only for chart axis ticks. No 9–10px text.
+- Body text 15–16px on phones; inputs are 16px on phones so iOS does not zoom.
+- Headings use `tracking-wide` (0.04em) on serif Chinese; numbers use `tracking-tight`.
+- Weights actually loaded: Noto Serif TC 700, Newsreader 400/600. Do not use `font-extrabold` /
+  `font-black` — those weights are not loaded and silently render as 700.
+- Fonts load **without blocking first paint** (`index.html`, `media="print"` swap). Noto Serif TC
+  is served by Google Fonts in unicode-range slices, so a page fetches only the slices its headings
+  use. Until fonts arrive, the fallbacks are Songti TC (Apple) / PMingLiU (Windows) / serif.
+- No all-caps eyebrow labels, no greeting line ("晚安，理財達人"), no "PRO" badge.
+
+### 2.5 Surfaces, rules and radius
+
+- **Page**: `bg-surface` with the dot-grid pattern and the red margin line on wide hero pages;
+  radius 8px (`rounded-lg`). On desktop the overview is a **two-page spread** (left page = this
+  month, right page = details) with a soft gutter shadow.
+- **Ledger rows**: label · dotted leader · number, separated by `border-line` hairlines.
+- **Controls**: 44px minimum touch target on phones (`min-h-11`), radius 22px pills or 50% circles.
+- **Card**: only for a self-contained unit (a modal, a toast). No stacks of identical cards.
+
+### 2.6 Money and privacy
+
+- Every amount: `font-number tabular-nums tracking-tight`.
+- **Privacy mode blurs the `.amount` class**, wrapped tightly around the amount only (never the
+  label, never counts like 「5 筆」 or 「3 天」). Percentages of budget are not blurred.
+  (Migration: components still using `tabular-nums` as the blur hook move to `.amount` as they are redesigned.)
+- Chart axes and value labels hide in privacy mode (see `src/index.css`).
+
+---
+
+## 3. Components and patterns
+
+### 3.1 First screen (overview hero)
+Order, top to bottom: month header (‹ 12 月 ›, date and "第 N 天") → **「這個月已經花了」 + big number**
+→ **verdict line** (status icon + 進度正常 / 花得比計畫快 / 已經超出預算, then one sentence with the
+month-end estimate) → **budget ruler** → ledger rows: 預算還剩 · 每天可花 (還有 N 天) · 月底推估.
+Nothing else: no last-month comparison, no recent records, no banners above it (demo / sync notices
+go below the hero or into the header).
+
+### 3.2 Budget ruler
+A ruler with one tick per day (longer every 5 days). Ink fill = share of the budget used, colored
+by status. A labelled 「今天」 mark shows where an even pace would be. Category bars use the same
+idea: thin bar in the category color + a small ink tick for today.
+
+### 3.3 Categories
+One list, sorted by amount spent: dot + name · dotted leader · 「spent / budget」, a thin progress
+bar with the today tick, then 「占本月 X%」 and 「用了 X%」 or **「超支 X%」** (text, not color alone).
+This replaces the donut chart (removed).
+
+### 3.4 Charts
+- **Cumulative spend**: this month = solid 2.5px ink line ending in a dot labelled 「本月」;
+  month-end projection = dashed `palette.projection`; budget pace = dotted `palette.pace`;
+  last month = thin light `palette.compare` line labelled 「上月」. Names are written at the line
+  ends (no legend box). Y domain stops near max(budget, projection). Tick labels are real values
+  (2.5k, not "3k").
+- **Monthly stacks**: fixed category order, 2px surface gap between segments, every month labelled,
+  the in-progress month marked 「進行中」 at ≥12px.
+- One y-axis only. Tooltips: `bg-surface`, `border-line-strong`, ink text, 8px radius.
+- Every chart has `role="img"` and a text summary.
+
+### 3.5 Navigation
+- Phones/tablets: bottom bar (`BottomNav`), labels ≥12px. Desktop: a light paper sidebar
+  (no dark sidebar, no gold gradient pill). Pages come from `constants/navigation.ts`.
+- **One month switcher everywhere**: ‹ month › buttons, ≥44px, plus ← / → keys on desktop.
+
+---
+
+## 4. Interaction
+- Press: `active:scale-[0.98]` on buttons and tappable rows.
+- Focus: 2px `primary` outline on `:focus-visible`.
+- Motion is quiet: number changes and privacy blur use 150–200ms ease-out; respect
+  `prefers-reduced-motion`. No bounce.
