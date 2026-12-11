@@ -72,8 +72,9 @@ chroma floor, adjacent CVD separation, normal-vision floor, 3:1 contrast. The we
 
 ### 2.3 Sequential (calendar heat)
 
-`heatScale`: one ink-blue hue, `#F3F0E8` (nothing spent) → `#9FB3D6` → `#7A93C3` → `#5571A8` →
-`#38518E` → `#1F2A44`. Validated as ordinal on surface; each step has a text color at ≥4.5:1.
+`heatScale`: one teal hue, `#F3F0E8` (nothing spent) → `#A7EFE1` → `#6FE0CB` → `#2DD4BF` →
+`#0F766E` → `#134E4A`. Kept from before the refresh by choice (an ink-blue scale was tried and
+rejected, 2026-12); steps 1–2 darkened so they separate from the empty cell. Each step has its own text color.
 Future days are not filled at all (blank paper), so they never look like "spent nothing".
 
 ### 2.4 Typography

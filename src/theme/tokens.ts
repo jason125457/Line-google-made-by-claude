@@ -101,11 +101,12 @@ export const categoryTint = (category: string): string => `${categoryColor(categ
  */
 export const heatScale: { bg: string; fg: string }[] = [
   { bg: '#F3F0E8', fg: '#5B6475' }, // 0: nothing spent
-  { bg: '#9FB3D6', fg: '#141C30' },
-  { bg: '#7A93C3', fg: '#141C30' },
-  { bg: '#5571A8', fg: '#FFFFFF' },
-  { bg: '#38518E', fg: '#FFFFFF' },
-  { bg: '#1F2A44', fg: '#FFFFFF' },
+  // Teal, as before the 2026-12 refresh (user kept it); steps 1–2 darkened so they clear the empty cell.
+  { bg: '#A7EFE1', fg: '#134E4A' },
+  { bg: '#6FE0CB', fg: '#134E4A' },
+  { bg: '#2DD4BF', fg: '#0F172A' },
+  { bg: '#0F766E', fg: '#FFFFFF' },
+  { bg: '#134E4A', fg: '#FFFFFF' },
 ];
 
 /** Lighter category hues for ink-blue surfaces (palette.night). Validated in dark mode on #1F2A44. */
