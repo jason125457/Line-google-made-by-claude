@@ -13,7 +13,7 @@ interface CalendarPageProps {
 }
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-const PAGE = 'paper-page p-5 pl-9 sm:p-8 sm:pl-12 min-w-0';
+const PAGE = 'paper-page p-5 sm:p-8 min-w-0';
 const fmt = (n: number) => `NT$ ${Math.round(n).toLocaleString()}`;
 const compact = (n: number) => (n >= 1000 ? `${+(n / 1000).toFixed(1)}k` : `${Math.round(n)}`);
 const Amt: React.FC<{ v: number; className?: string }> = ({ v, className = '' }) => (

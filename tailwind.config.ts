@@ -22,7 +22,6 @@ export default {
         canvas: p.canvas,
         surface: { DEFAULT: p.surface, hover: p.surfaceHover },
         line: { DEFAULT: p.line, strong: p.lineStrong },
-        margin: p.margin,
         good: { DEFAULT: p.good, tint: p.goodTint },
         warn: { DEFAULT: p.warn, tint: p.warnTint },
         bad: { DEFAULT: p.bad, tint: p.badTint },

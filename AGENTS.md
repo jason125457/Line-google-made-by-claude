@@ -132,7 +132,7 @@ account_web/
 ## 🎨 4. 設計規範摘要 (Design Tokens)
 
 詳見 [`DESIGN.md`](./DESIGN.md)，以下為速查摘要：
-- **風格基調**（2026-12 改版）：「手帳」紙頁。米色桌面上放紙頁 `.paper-page`（白紙＋左側紅色邊線，用法 `paper-page p-5 pl-9 sm:p-8 sm:pl-12`），列用髮絲線分隔、標籤與金額之間用虛線引導；側欄是淺色紙頁。月曆熱圖保留青綠色階，月度回顧保留深色總結卡。**使用者已否決**：點點網格底紋、襯線字（明體／Newsreader）。
+- **風格基調**（2026-12 改版）：「手帳」紙頁。米色桌面上放紙頁 `.paper-page`（白紙，用法 `paper-page p-5 sm:p-8`），列用髮絲線分隔、標籤與金額之間用虛線引導；側欄是淺色紙頁。月曆熱圖保留青綠色階，月度回顧保留深色總結卡。**使用者已否決**：點點網格底紋、左側紅色邊線、襯線字（明體／Newsreader）。
 - **色彩 Token**：唯一來源是 `src/theme/tokens.ts`，透過 `tailwind.config.ts` 提供 `bg-canvas`、`border-line`、`text-ink-muted`、`bg-primary`、`bg-gold`、`bg-night` 等 class；Recharts 直接 import `palette` / `categoryColor`。**元件內禁止寫死 hex 色碼。**
 - **預算**：來自試算表「預算設定」分頁（doGet v2 的 `budgets`），未設定的類別以半年均值比例當「參考」值（`resolveCategoryBudgets`）。
 - **首屏**：`MonthOverviewCard` 在所有寬度顯示（主數字「本月還可以花」、每天可花、預算條上的「今天應到」刻度、月底推估、較上月同期）；最近 5 筆只在 `< sm` 顯示。

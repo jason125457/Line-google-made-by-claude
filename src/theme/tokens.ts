@@ -17,7 +17,6 @@ export const palette = {
   surfaceHover: '#F3F0E8',
   line: '#E4DFD4',        // hairline rules between ledger rows
   lineStrong: '#D9D3C7',  // card edges, control borders
-  margin: '#E3B5B5',      // the notebook's red margin line (decoration only, never text)
 
   // Ink
   ink: '#1F2A44',         // blue-black ink: primary text, big numbers

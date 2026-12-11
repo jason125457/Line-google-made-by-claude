@@ -189,7 +189,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
   );
 
   return (
-    <section className="paper-page p-5 pl-9 sm:p-8 sm:pl-12 min-w-0" aria-label="明細">
+    <section className="paper-page p-5 sm:p-8 min-w-0" aria-label="明細">
       {header}
 
       {records.length > 0 ? (

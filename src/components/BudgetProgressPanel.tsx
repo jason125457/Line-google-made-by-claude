@@ -81,7 +81,7 @@ export const BudgetProgressPanel: React.FC<BudgetProgressPanelProps> = ({
   const filtering = selectedCategory !== 'all';
 
   return (
-    <section className="paper-page p-5 pl-9 sm:p-8 sm:pl-12 min-w-0" aria-label="各類別花費">
+    <section className="paper-page p-5 sm:p-8 min-w-0" aria-label="各類別花費">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="font-bold text-lg text-ink">各類別</h3>
         {filtering ? (

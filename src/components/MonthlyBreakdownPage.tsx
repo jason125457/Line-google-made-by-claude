@@ -37,7 +37,7 @@ const fmt = (n: number) => `NT$ ${Math.round(n).toLocaleString()}`;
 const monthShort = (m: string) => `${parseInt(m.slice(5), 10)}月`;
 const monthLong = (m: string) => `${m.slice(0, 4)} 年 ${parseInt(m.slice(5), 10)} 月`;
 const pctChange = (value: number, base: number) => (base > 0 ? Math.round(((value - base) / base) * 100) : null);
-const PAGE = 'paper-page p-5 pl-9 sm:p-8 sm:pl-12 min-w-0';
+const PAGE = 'paper-page p-5 sm:p-8 min-w-0';
 const Amt: React.FC<{ v: number; className?: string }> = ({ v, className = '' }) => (
   <span className={`tabular-nums tracking-tight whitespace-nowrap ${className}`}>{fmt(v)}</span>
 );

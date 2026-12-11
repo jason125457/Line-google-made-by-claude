@@ -36,7 +36,6 @@ palette colors** (`slate-*`, `teal-*`, `violet-*`…): add a token instead.
 | Page / card surface | `bg-surface`, `hover:bg-surface-hover` | `#FBFAF6` / `#F3F0E8` | |
 | Hairline rule | `border-line` | `#E4DFD4` | between ledger rows |
 | Card edge / control border | `border-line-strong` | `#D9D3C7` | |
-| Margin line | `margin` | `#E3B5B5` | decoration only, never text |
 | Ink (text, big numbers) | `text-ink` | `#1F2A44` | 13.7:1 on surface |
 | Secondary text | `text-ink-muted` | `#5B6475` | 5.7:1 on surface, 4.9:1 on canvas |
 | Least important text | `text-ink-subtle` | `#6B7280` | 4.6:1 **on surface only** — never on canvas |
@@ -95,7 +94,7 @@ Future days are not filled at all (blank paper), so they never look like "spent 
 
 ### 2.5 Surfaces, rules and radius
 
-- **Page**: `bg-surface` with the red margin line (no dot grid: tried and rejected as ugly, 2026-12) on wide hero pages;
+- **Page**: plain `bg-surface`, same padding on both sides (`paper-page p-5 sm:p-8`). No dot grid and no red margin line: both tried and rejected as ugly on phones, 2026-12;
   radius 8px (`rounded-lg`). On desktop the overview is a **two-page spread** (left page = this
   month, right page = details) with a soft gutter shadow.
 - **Ledger rows**: label · dotted leader · number, separated by `border-line` hairlines.

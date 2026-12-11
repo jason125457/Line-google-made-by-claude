@@ -143,7 +143,7 @@ export const MonthCumulativeChart: React.FC<MonthCumulativeChartProps> = ({
     : '';
 
   return (
-    <section className="paper-page h-full p-5 pl-9 sm:p-8 sm:pl-12 min-w-0 flex flex-col" aria-label={`${monthLabel}累計花費`}>
+    <section className="paper-page h-full p-5 sm:p-8 min-w-0 flex flex-col" aria-label={`${monthLabel}累計花費`}>
       <h3 className="font-bold text-lg text-ink">累計花費</h3>
       {hasData && (
         <p className="mt-1 text-[15px] text-ink-muted leading-relaxed">

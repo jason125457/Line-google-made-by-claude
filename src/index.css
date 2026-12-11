@@ -46,14 +46,10 @@
 }
 
 @layer components {
-  /* 手帳 page: plain paper with the red margin line (DESIGN.md §2.5); no dot grid (rejected 2026-12) */
+  /* 手帳 page: plain paper (DESIGN.md §2.5); no dot grid, no margin line (both rejected 2026-12) */
   .paper-page {
     @apply relative bg-surface rounded-lg;
     box-shadow: 0 1px 0 theme('colors.line.strong'), 0 10px 24px -16px rgb(60 50 30 / 0.35);
-  }
-  .paper-page::before {
-    content: "";
-    @apply absolute inset-y-0 left-5 sm:left-7 w-px bg-margin;
   }
 
 

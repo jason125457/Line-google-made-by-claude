@@ -60,7 +60,7 @@ export const MonthOverviewCard: React.FC<MonthOverviewCardProps> = ({
     : `${monthNum} 月已結束`;
 
   return (
-    <section className="paper-page p-5 pl-9 sm:p-8 sm:pl-12 min-w-0" aria-label={`${monthNum} 月概況`}>
+    <section className="paper-page p-5 sm:p-8 min-w-0" aria-label={`${monthNum} 月概況`}>
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
         <div className="min-w-0">
           <p className="text-sm text-ink-muted">{dateLine}</p>
