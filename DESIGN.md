@@ -9,7 +9,7 @@
 ## 1. Idea
 
 **A ledger page you write in, not a banking app.** Plain paper, blue-black ink, colored-pencil
-categories, serif headings like a printed notebook. Each screen should read like a page of a
+categories, bold system-font headings. Each screen should read like a page of a
 personal 手帳: a date at the top, one clear sentence about how the month is going, then the details.
 
 Principles:
