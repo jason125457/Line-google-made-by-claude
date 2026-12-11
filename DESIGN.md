@@ -150,7 +150,14 @@ This replaces the donut chart (removed).
 ---
 
 ## 4. Interaction
-- Press: `active:scale-[0.98]` on buttons and tappable rows.
+- Press: every `<button>` scales to 0.97 while pressed (global rule in `index.css`, `scale`
+  property so it composes with translate utilities). Wide rows opt out with their own
+  `active:scale-[0.99]`; any `active:scale-*` class turns the global rule off for that button.
+- Hover only on devices that hover (`future.hoverOnlyWhenSupported` in `tailwind.config.ts`).
+- Easing: one strong ease-out, `cubic-bezier(0.23, 1, 0.32, 1)`, is Tailwind's default;
+  `transition-colors` also carries `transform`/`scale` so presses ease back.
 - Focus: 2px `primary` outline on `:focus-visible`.
-- Motion is quiet: number changes and privacy blur use 150–200ms ease-out; respect
-  `prefers-reduced-motion`. No bounce.
+- Motion is quiet and opacity-only where numbers are involved (numbers never slide or count up):
+  page switch and the hero number on a month change fade in over 180ms; privacy blur 150ms;
+  bars grow 300ms; toasts drop 8px in over 220ms. `prefers-reduced-motion` turns all of it off.
+  No bounce.

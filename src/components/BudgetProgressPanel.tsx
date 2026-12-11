@@ -124,7 +124,7 @@ export const BudgetProgressPanel: React.FC<BudgetProgressPanelProps> = ({
                 {/* Thin bar with a tick where an even pace would be today */}
                 <span className="relative block mt-2 h-1.5 rounded-full bg-line">
                   <span
-                    className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 motion-reduce:transition-none ${isOver ? 'bg-bad' : ''}`}
+                    className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none ${isOver ? 'bg-bad' : ''}`}
                     style={{ width: `${Math.min(rawPct, 100)}%`, backgroundColor: isOver ? undefined : categoryColor(cat) }}
                   />
                   {isCurrent && (

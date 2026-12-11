@@ -68,7 +68,7 @@ export const MonthOverviewCard: React.FC<MonthOverviewCardProps> = ({
             {isCurrent ? '這個月已經花了' : `${monthNum} 月花了`}
           </h2>
           <p className="mt-1 flex items-baseline gap-2 text-ink">
-            <span className="amount font-semibold tabular-nums tracking-tight text-[64px] leading-none sm:text-7xl">
+            <span key={selectedMonth} className="amount animate-fade-in font-semibold tabular-nums tracking-tight text-[64px] leading-none sm:text-7xl">
               {fmt(spent)}
             </span>
             <span className="font-bold text-lg text-ink-muted">元</span>
@@ -91,7 +91,7 @@ export const MonthOverviewCard: React.FC<MonthOverviewCardProps> = ({
             aria-label={`已用預算 ${usedPct}%${isCurrent ? `，今天應到 ${todayPct}%` : ''}`}
           >
             <div
-              className={`absolute left-0 bottom-0 h-3 opacity-85 transition-[width] duration-500 motion-reduce:transition-none ${tone.bg}`}
+              className={`absolute left-0 bottom-0 h-3 opacity-85 transition-[width] duration-300 ease-out motion-reduce:transition-none ${tone.bg}`}
               style={{ width: `${Math.min(usedPct, 100)}%` }}
             />
             {Array.from({ length: daysInMonth }, (_, i) => (

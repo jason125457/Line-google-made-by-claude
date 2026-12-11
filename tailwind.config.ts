@@ -6,8 +6,13 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  // Hover styles only on devices that really hover, so a tap on a phone does not leave them stuck.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
+      // Strong ease-out by default; transition-colors also carries scale so press feedback eases back.
+      transitionTimingFunction: { DEFAULT: 'cubic-bezier(0.23, 1, 0.32, 1)', out: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+      transitionProperty: { colors: 'color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow, transform, scale' },
       // Plus Jakarta Sans for Latin and digits; Chinese uses each platform's own UI font.
       fontFamily: {
         sans: [...f.sans],

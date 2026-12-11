@@ -42,7 +42,7 @@ const MonthCumulativeChart = lazy(() =>
 
 /** Holds the chart's space while its code loads, so the page below does not jump. */
 const ChartPlaceholder: React.FC<{ className: string }> = ({ className }) => (
-  <div className={`fintech-card animate-pulse motion-reduce:animate-none ${className}`} role="status" aria-label="圖表載入中" />
+  <div className={`paper-page animate-pulse motion-reduce:animate-none ${className}`} role="status" aria-label="圖表載入中" />
 );
 
 export const App: React.FC = () => {
@@ -357,27 +357,27 @@ export const App: React.FC = () => {
   }, [transactions, monthlySummaries]);
 
   return (
-    <div className={`min-h-screen bg-canvas text-slate-900 flex overflow-x-hidden w-full max-w-[100vw] relative ${hideAmounts ? 'privacy-mode' : ''}`}>
+    <div className={`min-h-screen bg-canvas text-ink flex overflow-x-hidden w-full max-w-[100vw] relative ${hideAmounts ? 'privacy-mode' : ''}`}>
       {/* Toast Notification */}
       {toastMessage && (
         <div
-          className="fixed top-[max(1.25rem,calc(env(safe-area-inset-top,0px)+0.75rem))] right-3.5 sm:right-5 z-50 animate-bounce-short max-w-[min(90vw,26rem)]"
+          className="fixed top-[max(1.25rem,calc(env(safe-area-inset-top,0px)+0.75rem))] right-3.5 sm:right-5 z-50 animate-toast-in max-w-[min(90vw,26rem)]"
           role="status"
           aria-live="polite"
         >
           <div
             className={`px-4 py-3 rounded-2xl shadow-xl border flex items-start space-x-2 text-xs font-semibold leading-relaxed ${
               toastMessage.type === 'success'
-                ? 'bg-teal-900 text-teal-50 border-teal-700'
+                ? 'bg-ink text-surface border-ink'
                 : toastMessage.type === 'warn'
-                ? 'bg-amber-900 text-amber-50 border-amber-700'
-                : 'bg-rose-900 text-rose-50 border-rose-700'
+                ? 'bg-warn text-surface border-warn'
+                : 'bg-bad text-surface border-bad'
             }`}
           >
             {toastMessage.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 mt-0.5 text-teal-400 shrink-0" aria-hidden="true" />
+              <CheckCircle2 className="w-4 h-4 mt-0.5 text-primary-soft shrink-0" aria-hidden="true" />
             ) : (
-              <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" aria-hidden="true" />
+              <AlertTriangle className="w-4 h-4 mt-0.5 text-warn-tint shrink-0" aria-hidden="true" />
             )}
             <span className="min-w-0 break-words">{toastMessage.text}</span>
           </div>
@@ -416,6 +416,8 @@ export const App: React.FC = () => {
             onToggleHideAmounts={toggleHideAmounts}
           />
 
+          {/* key: each page change fades in once (180ms opacity only; numbers never move). */}
+          <div key={activeTab} className="animate-fade-in space-y-4 sm:space-y-6 min-w-0">
           {isLoading ? (
             <DashboardSkeleton />
           ) : activeTab === 'dashboard' ? (
@@ -423,8 +425,8 @@ export const App: React.FC = () => {
               {((dataSource === 'cache' && syncError) || dataSource === 'error') && (
                 <div className={`rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs border ${
                   dataSource === 'cache'
-                    ? 'bg-amber-50 border-amber-200 text-amber-900'
-                    : 'bg-rose-50 border-rose-200 text-rose-900'
+                    ? 'bg-warn-tint border-warn/30 text-warn'
+                    : 'bg-bad-tint border-bad/30 text-bad'
                 }`} role="status">
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
@@ -529,17 +531,18 @@ export const App: React.FC = () => {
             />
           ) : (
             /* ── 每月花費分析獨立分頁 ── */
-            <Suspense fallback={<div className="py-32 text-center text-sm text-slate-400">載入中…</div>}>
+            <Suspense fallback={<div className="py-32 text-center text-sm text-ink-muted">載入中…</div>}>
               <MonthlyBreakdownPage
                 transactions={transactions}
                 irregular={irregular}
               />
             </Suspense>
           )}
+          </div>
         </main>
 
         {/* Minimal Footer with iOS Safe Area */}
-        <footer className="border-t border-line bg-white/60 py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] text-center text-xs text-slate-400">
+        <footer className="border-t border-line bg-surface/60 py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] text-center text-xs text-ink-muted">
           <p>個人財務管理儀表板 · LINE Bot + Google Sheets + React & Tailwind</p>
         </footer>
       </div>
