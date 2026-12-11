@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
-import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp, Flame, Trophy } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Transaction, MonthlySummary } from '../types/finance';
 import { STANDARD_CATEGORIES } from '../constants/categories';
 import { topItems, weekdayTotals, loggingStreak } from '../utils/calendarReview';
 import { calculateSixMonthAverage, getCurrentMonthString, getPreviousMonth, sumMonthUpToDay } from '../utils/financeCalculations';
 import { formatShortDateTime } from '../utils/dateUtils';
-import { categoryColorsOnDark, heatScale, palette } from '../theme/tokens';
+import { categoryColorsOnDark } from '../theme/tokens';
 
 interface ReviewPageProps {
   transactions: Transaction[];
@@ -16,7 +16,12 @@ interface ReviewPageProps {
 }
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+const PAGE = 'paper-page p-5 pl-9 sm:p-8 sm:pl-12 min-w-0';
 const fmt = (n: number) => `NT$ ${Math.round(n).toLocaleString()}`;
+const Amt: React.FC<{ v: number; className?: string }> = ({ v, className = '' }) => (
+  <span className={`tabular-nums tracking-tight whitespace-nowrap ${className}`}>{fmt(v)}</span>
+);
+const Leader = () => <span className="flex-1 min-w-4 border-b-[1.5px] border-dotted border-line-strong -translate-y-1" aria-hidden="true" />;
 
 export const ReviewPage: React.FC<ReviewPageProps> = ({ transactions, monthlySummaries, selectedMonth, availableMonths, onSelectMonth }) => {
   const month = selectedMonth || availableMonths[0] || '';
@@ -48,143 +53,115 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ transactions, monthlySum
   const idx = availableMonths.indexOf(month);
   const prevMonth = idx >= 0 ? availableMonths[idx + 1] : undefined;
   const nextMonth = idx > 0 ? availableMonths[idx - 1] : undefined;
-  const monthNum = parseInt(month.slice(5), 10);
+  const m = parseInt(month.slice(5), 10);
 
-  if (!month) {
-    return <div className="py-20 text-center text-ink-subtle text-sm">尚無記帳資料。</div>;
-  }
+  if (!month) return <div className="py-20 text-center text-ink-muted text-sm">還沒有記帳資料。</div>;
+
+  const share = (v: number) => (total > 0 ? Math.round((v / total) * 100) : 0);
+  const streakNote = streak.loggedToday ? '今天記過了' : streak.streak > 0 ? `今天記一筆就 ${streak.streak + 1} 天` : '今天記一筆開始累積';
+
+  /* ---------- header ---------- */
+  const navBtn = 'min-w-11 min-h-11 rounded-full flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-hover disabled:opacity-40';
+  const header = (
+    <div className="flex items-center gap-1 -ml-2">
+      <button onClick={() => prevMonth && onSelectMonth(prevMonth)} disabled={!prevMonth} aria-label="上個月" className={navBtn}>
+        <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+      </button>
+      <div className="min-w-0">
+        <h2 className="font-bold text-xl sm:text-2xl text-ink">{m} 月回顧</h2>
+        <p className="text-sm text-ink-muted">{isCurrent ? `到 ${m}/${today.getDate()} 為止` : `${month.slice(0, 4)} 年 ${m} 月整月`}</p>
+      </div>
+      <button onClick={() => nextMonth && onSelectMonth(nextMonth)} disabled={!nextMonth} aria-label="下個月" className={navBtn}>
+        <ChevronRight className="w-5 h-5" aria-hidden="true" />
+      </button>
+    </div>
+  );
+
+  /* ---------- shared blocks ---------- */
+  const splitBar = (colors: (c: string) => string) => total > 0 && (
+    <div className="flex h-2.5 gap-[2px]" aria-hidden="true">
+      {byCategory.map(c => <span key={c.name} className="first:rounded-l-full last:rounded-r-full" style={{ flex: c.amount, backgroundColor: colors(c.name) }} />)}
+    </div>
+  );
+  const weekChart = (barMax = 56) => (
+    <div className="flex items-end gap-1.5" style={{ height: barMax + 24 }} aria-hidden="true">
+      {week.map((v, i) => (
+        <div key={i} className="flex-1 flex flex-col items-center gap-1">
+          <div className={`w-full rounded-t ${i === busiest ? 'bg-ink' : 'bg-line-strong'}`} style={{ height: `${Math.max(2, Math.round((v / weekMax) * barMax))}px` }} />
+          <span className={`text-xs ${i === busiest ? 'font-bold text-ink' : 'text-ink-muted'}`}>{WEEKDAYS[i]}</span>
+        </div>
+      ))}
+    </div>
+  );
+  const topList = tops.length === 0 ? <p className="text-sm text-ink-muted">這個月還沒有紀錄。</p> : (
+    <ol>
+      {tops.map((t, i) => (
+        <li key={t.item} className="flex items-baseline gap-2 py-2.5 border-b border-line last:border-0">
+          <span className="w-5 text-sm text-ink-muted tabular-nums shrink-0">{i + 1}.</span>
+          <span className="text-base text-ink truncate">{t.item}</span>
+          <span className="text-xs text-ink-muted shrink-0">{t.count} 次</span>
+          <Leader />
+          <Amt v={t.total} className="font-semibold text-ink" />
+        </li>
+      ))}
+    </ol>
+  );
+  const biggestText = biggest
+    ? <>{biggest.item}<span className="ml-1.5 text-xs text-ink-muted">{formatShortDateTime(biggest.date).slice(0, 5)}・{biggest.category}</span></>
+    : '—';
+
+  /* ---------- dark summary card (kept from before by choice), paper for the rest ---------- */
+  const body = (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+      <section className="lg:col-span-7 rounded-lg bg-night text-white p-6 sm:p-8 min-w-0" aria-label="本月總結">
+        <p className="text-base text-white/70">{isCurrent ? '這個月到目前花了' : '這個月一共花了'}</p>
+        <p className="mt-1 font-semibold text-5xl sm:text-6xl tabular-nums tracking-tight">{Math.round(total).toLocaleString()}<span className="ml-1 text-xl text-white/60">元</span></p>
+        {pct !== null && (
+          <p className="mt-2 text-base font-bold text-white/90">
+            比{baseLabel}{diff > 0 ? '多' : '少'} {Math.abs(pct)}%（<Amt v={Math.abs(diff)} />）
+          </p>
+        )}
+        <div className="mt-6">{splitBar(c => categoryColorsOnDark[c])}</div>
+        <ul className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-sm">
+          {byCategory.map(c => (
+            <li key={c.name} className="flex items-baseline gap-1.5">
+              <span className="w-2 h-2 rounded-full self-center" style={{ backgroundColor: categoryColorsOnDark[c.name] }} aria-hidden="true" />
+              {c.name}<span className="font-bold tabular-nums">{share(c.amount)}%</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <div className="lg:col-span-5 grid grid-cols-2 gap-4 content-start">
+        <section className={`col-span-2 ${PAGE}`}>
+          <p className="text-sm text-ink-muted">最大一筆</p>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-ink truncate">{biggestText}</span>
+            <Leader />
+            {biggest && <Amt v={biggest.amount} className="text-lg font-semibold text-ink" />}
+          </div>
+        </section>
+        <section className="paper-page p-4 pl-8 min-w-0">
+          <p className="text-sm text-ink-muted">最花錢的星期</p>
+          <p className="font-bold text-xl text-ink">{week[busiest] > 0 ? `星期${WEEKDAYS[busiest]}` : '—'}</p>
+          <div className="mt-2">{weekChart(36)}</div>
+        </section>
+        <section className="paper-page p-4 pl-8 min-w-0">
+          <p className="text-sm text-ink-muted">連續記帳</p>
+          <p className="font-semibold text-4xl text-ink tabular-nums">{streak.streak}<span className="ml-1 text-base text-ink-muted">天</span></p>
+          <p className="mt-1 text-xs text-ink-muted">{streakNote}</p>
+        </section>
+      </div>
+      <section className={`lg:col-span-7 ${PAGE}`} aria-label="最常記的項目">
+        <h3 className="font-bold text-lg text-ink">最常記的</h3>
+        <div className="mt-2">{topList}</div>
+      </section>
+    </div>
+  );
 
   return (
     <div className="space-y-4 sm:space-y-6 min-w-0">
-      <div className="flex items-center justify-between gap-3">
-        <button
-          onClick={() => prevMonth && onSelectMonth(prevMonth)}
-          disabled={!prevMonth}
-          aria-label="上個月"
-          className="w-11 h-11 rounded-2xl border border-line bg-surface flex items-center justify-center text-ink-muted hover:text-ink disabled:opacity-40"
-        >
-          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-        </button>
-        <div className="text-center">
-          <h2 className="text-lg sm:text-xl font-extrabold text-ink tracking-tight">{monthNum} 月回顧</h2>
-          <p className="text-xs text-ink-muted font-medium">{isCurrent ? `本月到 ${monthNum}/${today.getDate()} 為止` : `${month.slice(0, 4)} 年 ${monthNum} 月整月`}</p>
-        </div>
-        <button
-          onClick={() => nextMonth && onSelectMonth(nextMonth)}
-          disabled={!nextMonth}
-          aria-label="下個月"
-          className="w-11 h-11 rounded-2xl border border-line bg-surface flex items-center justify-center text-ink-muted hover:text-ink disabled:opacity-40"
-        >
-          <ChevronRight className="w-5 h-5" aria-hidden="true" />
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
-        {/* Hero */}
-        <section className="lg:col-span-7 rounded-3xl bg-night text-white p-5 sm:p-7 flex flex-col gap-3 min-w-0" aria-label="本月總結">
-          <p className="text-sm text-slate-300 font-medium">{isCurrent ? '這個月到目前為止花了' : '這個月一共花了'}</p>
-          <p className="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums">{fmt(total)}</p>
-          {pct !== null && (
-            <p
-              className={`inline-flex self-start items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold ${
-                diff <= 0 ? 'bg-gold/20 text-amber-200' : 'bg-rose-500/20 text-rose-200'
-              }`}
-            >
-              {diff <= 0 ? <TrendingDown className="w-3.5 h-3.5" aria-hidden="true" /> : <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />}
-              {diff <= 0
-                ? <>比{baseLabel}少 {Math.abs(pct)}%，省下 <span className="tabular-nums">{fmt(-diff)}</span></>
-                : <>比{baseLabel}多 {pct}%（多花 <span className="tabular-nums">{fmt(diff)}</span>）</>}
-            </p>
-          )}
-
-          {total > 0 && (
-            <>
-              <div className="flex h-3 rounded-full overflow-hidden gap-0.5 mt-3" aria-hidden="true">
-                {byCategory.map(c => (
-                  <span key={c.name} style={{ flex: c.amount, backgroundColor: categoryColorsOnDark[c.name] }} />
-                ))}
-              </div>
-              <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-200">
-                {byCategory.map(c => (
-                  <li key={c.name} className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-sm" style={{ backgroundColor: categoryColorsOnDark[c.name] }} aria-hidden="true" />
-                    {c.name}
-                    <span className="font-bold tabular-nums">{Math.round((c.amount / total) * 100)}%</span>
-                    <span className="text-slate-400 tabular-nums">{fmt(c.amount)}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-
-        {/* Side facts */}
-        <div className="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4 content-start">
-          <div className="fintech-card p-4 col-span-2">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-ink-muted">
-              <Trophy className="w-3.5 h-3.5 text-gold-deep" aria-hidden="true" />最大一筆
-            </p>
-            {biggest ? (
-              <div className="mt-1.5 flex items-baseline justify-between gap-3">
-                <span className="text-sm font-extrabold text-ink truncate">
-                  {biggest.item}
-                  <span className="ml-1.5 text-xs font-medium text-ink-subtle">{formatShortDateTime(biggest.date).slice(0, 5)} · {biggest.category}</span>
-                </span>
-                <span className="text-lg font-extrabold text-ink tabular-nums shrink-0">{fmt(biggest.amount)}</span>
-              </div>
-            ) : (
-              <p className="mt-1.5 text-xs text-ink-muted">這個月還沒有紀錄。</p>
-            )}
-          </div>
-
-          <div className="fintech-card p-4">
-            <p className="text-xs font-bold text-ink-muted">最花錢的星期</p>
-            <div className="flex items-end gap-1 h-16 mt-2" aria-hidden="true">
-              {week.map((v, i) => (
-                <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                  <div
-                    className="w-full rounded-t"
-                    style={{ height: `${Math.max(2, Math.round((v / weekMax) * 48))}px`, backgroundColor: i === busiest ? palette.primaryStrong : heatScale[2].bg }}
-                  />
-                  <span className="text-[10px] font-bold text-ink-muted">{WEEKDAYS[i]}</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-sm font-extrabold text-ink mt-1.5">{week[busiest] > 0 ? `星期${WEEKDAYS[busiest]}` : '—'}</p>
-          </div>
-
-          <div className="fintech-card p-4 flex flex-col justify-between">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-ink-muted">
-              <Flame className="w-3.5 h-3.5 text-gold-deep" aria-hidden="true" />連續記帳
-            </p>
-            <p className="text-3xl font-extrabold text-ink tabular-nums">
-              {streak.streak} <span className="text-sm text-ink-muted">天</span>
-            </p>
-            <p className="text-[11px] text-ink-muted">
-              {streak.loggedToday ? '今天已經記過了' : streak.streak > 0 ? `今天記一筆就 ${streak.streak + 1} 天` : '今天記一筆開始累積'}
-            </p>
-          </div>
-        </div>
-
-        {/* Top items */}
-        <section className="lg:col-span-7 fintech-card p-4 sm:p-5 min-w-0" aria-label="最常記的項目">
-          <h3 className="text-sm font-extrabold text-ink mb-2">最常記的項目</h3>
-          {tops.length === 0 ? (
-            <p className="text-xs text-ink-muted">這個月還沒有紀錄。</p>
-          ) : (
-            <ol className="divide-y divide-slate-100">
-              {tops.map((t, i) => (
-                <li key={t.item} className="flex items-center gap-3 py-2">
-                  <span className="w-5 text-xs font-extrabold text-ink-subtle tabular-nums">{i + 1}</span>
-                  <span className="flex-1 text-sm font-bold text-ink truncate">{t.item}</span>
-                  <span className="text-xs text-ink-muted tabular-nums">{t.count} 次</span>
-                  <span className="w-24 text-right text-sm font-extrabold text-ink tabular-nums">{fmt(t.total)}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-      </div>
+      {header}
+      {body}
     </div>
   );
 };
