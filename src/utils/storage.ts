@@ -11,6 +11,7 @@ const KEYS = {
   CACHED_DATA: 'finance_dashboard_cached_data',
   CACHE_VERSION: 'finance_dashboard_cache_version',
   HIDE_AMOUNTS: 'finance_dashboard_hide_amounts',
+  THEME: 'finance_dashboard_theme',
 };
 
 // Auto-clear old cached data on version bump
@@ -40,6 +41,26 @@ export const saveGasConfig = (config: GasConfig): void => {
   } catch (e) {
     console.error('Failed to save gas config:', e);
   }
+};
+
+/** Theme to start with: the one saved on this device, else the system setting. */
+export const initialThemeMode = (): 'light' | 'dark' =>
+  getThemeMode() ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+/** Color theme chosen on this device; null = follow the system setting. */
+export const getThemeMode = (): 'light' | 'dark' | null => {
+  try {
+    const v = localStorage.getItem(KEYS.THEME);
+    return v === 'light' || v === 'dark' ? v : null;
+  } catch (_) {
+    return null;
+  }
+};
+
+export const saveThemeMode = (mode: 'light' | 'dark'): void => {
+  try {
+    localStorage.setItem(KEYS.THEME, mode);
+  } catch (_) { /* silent */ }
 };
 
 /** Privacy mode (amounts blurred). Per device, survives reloads. */

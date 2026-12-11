@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, RefreshCw, Eye, EyeOff } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw, Eye, EyeOff, Moon, Sun } from 'lucide-react';
 import { DataSource } from '../types/finance';
 import { formatRelativeTime } from '../utils/dateUtils';
 import { useNow } from '../hooks/useNow';
@@ -19,6 +19,8 @@ interface TopGreetingBarProps {
   syncError: string | null;
   hideAmounts: boolean;
   onToggleHideAmounts: () => void;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
 }
 
 const iconButton =
@@ -41,6 +43,8 @@ export const TopGreetingBar: React.FC<TopGreetingBarProps> = ({
   syncError,
   hideAmounts,
   onToggleHideAmounts,
+  theme,
+  onToggleTheme,
 }) => {
   const now = useNow();
   const relative = formatRelativeTime(lastSyncAt, now) || lastSyncTime || '';
@@ -101,6 +105,14 @@ export const TopGreetingBar: React.FC<TopGreetingBarProps> = ({
           className={hideAmounts ? `${iconButton} !bg-ink !text-surface !border-ink` : iconButton}
         >
           {hideAmounts ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
+        </button>
+        <button
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? '切換成淺色' : '切換成深色'}
+          title={theme === 'dark' ? '切換成淺色' : '切換成深色'}
+          className={iconButton}
+        >
+          {theme === 'dark' ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
         </button>
         <button onClick={onRefresh} disabled={isSyncing} aria-label="重新同步 Google 試算表" title="重新同步 Google 試算表" className={iconButton}>
           <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />

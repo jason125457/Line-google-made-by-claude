@@ -52,6 +52,24 @@ palette colors** (`slate-*`, `teal-*`, `violet-*`…): add a token instead.
   map onto ochre/`warn`, `bad` and a light pencil gray. Do not use them in new code; they go away as
   each component is redesigned.
 
+### 2.1a Dark theme「暖炭」
+
+Moon/sun button in the top bar. Default follows the system (`prefers-color-scheme`); once pressed,
+the choice is saved per device (`finance_dashboard_theme` in localStorage).
+
+- Palette: `darkPalette` in `tokens.ts`. Charcoal with a faint warm stone tint (canvas `#121110`,
+  surface `#1C1A18`, ink `#EEECE8`), the calendar's teal `#7DD3C0` as the pen. Status colors are
+  lifted for a dark page (good `#6CC495`, warn `#E3A857`, bad `#F08A80`).
+- How it works: Tailwind colors are `rgb(var(--c-…) / <alpha-value>)`; `applyTheme()` writes the CSS
+  variables **and** mutates `palette` / `categoryColors` / `heatScale` for Recharts and inline styles.
+  `<main key={theme}>` remounts charts on switch. So new colors only ever go in `tokens.ts`.
+- Category colors switch to `categoryColorsOnDark`; the heat scale keeps teal but runs dark → light
+  (brighter = more spent).
+- `index.html` paints the dark canvas before JS loads (no light flash); keep that hex in step with
+  `darkPalette.canvas`.
+- Overlays use `bg-black/50`, not `bg-ink/…` (ink is light in dark mode). Never `bg-white`.
+- Rejected candidates (2026-12): 墨藍夜, 暖夜手帳 (brown + gold), 炭黑, 純黑, 石墨.
+
 ### 2.2 Category colors (colored pencils)
 
 `categoryColor()` for fills and dots, `categoryTextColor()` for small text, `categoryTint()` for chip

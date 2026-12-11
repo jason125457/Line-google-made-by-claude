@@ -21,10 +21,13 @@ import {
   saveCachedData,
   getCachedData,
   getHideAmounts,
-  saveHideAmounts
+  saveHideAmounts,
+  initialThemeMode,
+  saveThemeMode
 } from './utils/storage';
 import { useToday } from './hooks/useToday';
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { applyTheme } from './theme/tokens';
 
 // Returning to the app (tab or installed PWA) refreshes data once it is at least this old.
 const AUTO_SYNC_AFTER_MS = 5 * 60 * 1000;
@@ -57,6 +60,13 @@ export const App: React.FC = () => {
   const [isSyncing, setIsSyncing] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'warn' | 'error'; text: string } | null>(null);
   const [hideAmounts, setHideAmounts] = useState(getHideAmounts);
+  const [theme, setTheme] = useState(initialThemeMode);
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    saveThemeMode(next);
+    setTheme(next);
+  };
   const toggleHideAmounts = () => {
     setHideAmounts(prev => {
       saveHideAmounts(!prev);
@@ -399,7 +409,8 @@ export const App: React.FC = () => {
 
       {/* 2. Right Main Content Area */}
       <div className="flex-1 min-w-0 w-full lg:pl-64 flex flex-col min-h-screen overflow-x-hidden">
-        <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-[max(3rem,env(safe-area-inset-top,0px))] pb-6 sm:py-6 space-y-4 sm:space-y-6 min-w-0 overflow-x-hidden">
+        {/* key: charts read palette hex values at render, so remount them when the theme changes */}
+        <main key={theme} className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-[max(3rem,env(safe-area-inset-top,0px))] pb-6 sm:py-6 space-y-4 sm:space-y-6 min-w-0 overflow-x-hidden">
           {/* Top Greeting & Month Selector */}
           <TopGreetingBar
             selectedMonth={filters.selectedMonth}
@@ -414,6 +425,8 @@ export const App: React.FC = () => {
             syncError={syncError}
             hideAmounts={hideAmounts}
             onToggleHideAmounts={toggleHideAmounts}
+            theme={theme}
+            onToggleTheme={toggleTheme}
           />
 
           {/* key: each page change fades in once (180ms opacity only; numbers never move). */}
@@ -443,7 +456,7 @@ export const App: React.FC = () => {
                   <button
                     onClick={handleRefresh}
                     disabled={isSyncing}
-                    className="min-h-11 sm:min-h-0 px-3.5 py-2 rounded-xl font-bold bg-white/80 hover:bg-white border border-current/10 shrink-0 disabled:opacity-50"
+                    className="min-h-11 sm:min-h-0 px-3.5 py-2 rounded-xl font-bold bg-surface/80 hover:bg-surface border border-current/10 shrink-0 disabled:opacity-50"
                   >
                     {isSyncing ? '重新連線中…' : '重新同步'}
                   </button>

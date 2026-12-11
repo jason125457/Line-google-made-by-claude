@@ -49,7 +49,7 @@
   /* 手帳 page: plain paper (DESIGN.md §2.5); no dot grid, no margin line (both rejected 2026-12) */
   .paper-page {
     @apply relative bg-surface rounded-lg;
-    box-shadow: 0 1px 0 theme('colors.line.strong'), 0 10px 24px -16px rgb(60 50 30 / 0.35);
+    box-shadow: 0 1px 0 rgb(var(--c-line-strong)), 0 10px 24px -16px rgb(60 50 30 / 0.35);
   }
 
 
@@ -57,7 +57,7 @@
 
 /* Keyboard focus ring for every control that does not define its own. */
 :where(button, a, select, [tabindex]):focus-visible {
-  outline: 2px solid theme('colors.primary.DEFAULT');
+  outline: 2px solid rgb(var(--c-primary));
   outline-offset: 2px;
 }
 
@@ -72,12 +72,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: theme('colors.slate.300');
+  background: rgb(var(--c-line-strong));
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: theme('colors.slate.400');
+  background: rgb(var(--c-ink-subtle));
 }
 
 @keyframes toastIn {

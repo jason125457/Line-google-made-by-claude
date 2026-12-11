@@ -103,7 +103,7 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ transactions, select
               aria-pressed={selected}
               className={`h-14 sm:h-[72px] rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors ${
                 selected ? 'ring-2 ring-ink ring-offset-2 ring-offset-surface' : ''
-              } ${d.isFuture ? 'text-ink-muted border border-dashed border-line' : ''} ${d.isToday ? 'outline outline-2 outline-warn outline-offset-[-2px]' : ''}`}
+              } ${d.isFuture ? 'text-ink-subtle' : ''} ${d.isToday ? 'outline outline-2 outline-warn outline-offset-[-2px]' : ''}`}
               style={tone ? { backgroundColor: tone.bg, color: tone.fg } : undefined}
             >
               <span className="text-sm font-bold">{d.day}</span>

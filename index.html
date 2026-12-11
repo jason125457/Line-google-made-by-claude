@@ -11,6 +11,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="個人記帳" />
+    <!-- Dark canvas before the JS bundle sets the theme, so a dark-mode load doesn't flash light. Keep the hex in step with darkPalette.canvas (tokens.ts). -->
+    <script>try{var t=localStorage.getItem('finance_dashboard_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.style.background='#121110';document.documentElement.style.colorScheme='dark'}}catch(e){}</script>
     <title>個人財務儀表板 | Personal Finance Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
